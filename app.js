@@ -310,7 +310,7 @@ let LE=new Set(),ENC=null,EN=[],EQ='',RE=null;
 const enc=()=>ENC??=cap(44).then(t=>JSON.parse(t)).catch(e=>{ENC=null;throw e});
 const CERTO={f:'Ben documentato',p:'Probabile',i:'Incerto'};
 const apriE=(t,n)=>{while(sopra.firstChild)chiudi();const v=document.body.dataset.v;if(v==='enc')lasciaE();if(v==='raccolta')RAC=new Set([...document.querySelectorAll('.cap[open] summary b')].map(b=>b.textContent));EN.push({t,n,da:v==='leggi'?'cerca':VISTE[v]?v:'percorso',y:scrollY});vai('enc')};
-const indietroE=()=>{const e=EN.pop();if(!e)return vai('cerca');vai(e.da);if(e.da==='raccolta'&&RAC)document.querySelectorAll('.cap').forEach(d=>d.open=RAC.has(d.querySelector('summary b').textContent));const y=e.y;if(e.da==='enc')POI=y;else scrollTo(0,y)};
+const indietroE=()=>{const e=EN.pop();if(!e)return vai('cerca');if(e.da==='enc')POI=e.y;vai(e.da);if(e.da==='raccolta'&&RAC)document.querySelectorAll('.cap').forEach(d=>d.open=RAC.has(d.querySelector('summary b').textContent));if(e.da!=='enc')scrollTo(0,e.y)};
 let POI=0,RAC=null;
 const passo_=(D,j,g)=>{const [c,i,s,t,,f]=D.p[j];return `<li><button data-r="${c},${i}">${f?`<img data-f="${f}" class="pigra" alt="">`:''}<span><small>${s?`${s} ${INDICE[c-1].v.find(v=>v[1]===s)?.[2]||''}`:`${c} ${INDICE[c-1].t}`}</small>${esc(t)}</span></button></li>`};
 const perArg=(D,l,id)=>{const o=D.arg.map(()=>[]);l.forEach(j=>o[D.p[j][4]].push(j));return o.map((q,k)=>q.length?`<details class="cap arg" data-arg="${id}:${k}"><summary><b>${D.arg[k]}</b><em>${q.length}</em></summary><ul class="ris pas"></ul></details>`:'').join('')};
@@ -329,6 +329,55 @@ let AP=new Set(['Dinosauri','Saurischi','Teropodi','Sauropodomorfi','Ornitischi'
 const conFigli=()=>{const o=[];(function f(x){if(x[3].length){o.push(x[0]);x[3].forEach(f)}})(ALBERO);return o};
 const nodoE=(n,v=[])=>{const q=[...v,n[0]],f=n[3].length,a=AP.has(n[0]);return `<li class="${tinta(q)}"><div class="rigaE">${f?`<button class="apre" data-apre="${n[0]}" aria-expanded="${a}" aria-label="${a?'Chiudi':'Apri'} i rami di ${n[0]}"></button>`:'<i class="foglia"></i>'}<button class="nomeE" data-eg="${n[0]}"><b>${n[0]}</b><small>${n[0]==='Uccelli'?'vivi ancora oggi':`${conta(n)} generi${f&&!a?` · ${f} ${f===1?'ramo':'rami'}`:''}`}</small></button></div>${f&&a?`<ul>${n[3].map(x=>nodoE(x,q)).join('')}</ul>`:''}</li>`};
 const alberoE=()=>{$('#alberoE').innerHTML=nodoE(ALBERO);const t=conFigli().every(x=>AP.has(x));$('[data-tuttie]').textContent=t?'Chiudi i livelli':'Apri tutti i livelli'};
+/* ---------- mappe, musei, studi ---------- */
+let EXT=null,ORDI='parentela';
+const ext=()=>EXT??=cap(45).then(t=>JSON.parse(t)).catch(e=>{EXT=null;throw e});
+const gradi=(v,a,b)=>v==null?'':`${Math.abs(Math.round(v))}° ${v>=0?a:b}`;
+const media=l=>l.reduce((a,b)=>a+b,0)/l.length;
+const quadro=(p,vicino)=>{if(!vicino)return [0,4,360,172];const x=p.map(q=>q[1]+180),y=p.map(q=>90-q[0]),w=Math.min(360,Math.max(80,(Math.max(...x)-Math.min(...x))*1.6)),h=w*172/360,cx=(Math.max(...x)+Math.min(...x))/2,cy=(Math.max(...y)+Math.min(...y))/2;return [Math.max(0,Math.min(360-w,cx-w/2)),Math.max(0,Math.min(180-h,cy-h/2)),w,h].map(v=>+v.toFixed(1))};
+const disegna=(E,p,t,vicino,nome)=>{const q=quadro(p,vicino),r=q[2]/(p.length>30?110:70);return `<svg class="mappa" viewBox="${q.join(' ')}" role="img" aria-label="${nome}">${t==null?`<path class="terra" d="${E.oggi}"/><path class="confini" d="${E.conf}" style="stroke-width:${q[2]/900}"/>`:`<path class="terra" d="${E.c[t][0]}"/><path class="monti" d="${E.c[t][1]}"/>`}${p.map(x=>`<circle cx="${(x[1]+180).toFixed(1)}" cy="${(90-x[0]).toFixed(1)}" r="${r.toFixed(2)}" style="stroke-width:${(r/3.2).toFixed(2)}"/>`).join('')}</svg>`};
+const EPOCA=t=>t>201?'Triassico':t>143?'Giurassico':'Cretaceo';
+const mappe=(E,v,vicino)=>{const [t,e,p,luogo]=v,a=p.filter(x=>x[2]!=null).map(x=>[x[2],x[3]]),o=p.map(x=>[x[0],x[1]]),la=a.length&&media(a.map(x=>x[0])),lo=media(o.map(x=>x[0]));
+ return `${a.length?`<figure><h3>Allora: ${t} milioni di anni fa</h3>${disegna(E,a,t,vicino,'Terre e mari di allora')}<figcaption>${EPOCA(t)}. Latitudine di allora: circa ${gradi(la,'nord','sud')}.</figcaption></figure>`:''}<figure><h3>Oggi</h3>${disegna(E,o,null,vicino,'Dove si trova oggi il luogo dei ritrovamenti')}<figcaption>${esc(luogo).replace(/\.$/,'')}. Latitudine: circa ${gradi(lo,'nord','sud')}.</figcaption></figure>`};
+const TIPO_E={o:'Fossile originale',c:'Calco',e:'Esposto',m:'Modello in vita'};
+const perCont=(E,l,f)=>{const G={};l.forEach(x=>(G[E.mus[x[0]][3]]??=[]).push(x));return Object.entries(G).map(([c,q])=>`<h4>${c}</h4><ul class="mus">${q.map(f).join('')}</ul>`).join('')};
+const luogoM=m=>`<b>${m[0]}</b><small>${m[1]}, ${m[2]}</small>`;
+const completa=async(D,n)=>{const z=$('#extra');if(!z)return;let E;try{E=await ext()}catch{z.innerHTML='<p class="nota">Mappe e musei non si aprono senza connessione. Usa «Scarica tutto» in «Tu».</p>';return}if($('#extra')!==z)return;
+ const g=E.g[n],sp=(D.e[n]?.[1]||[]).map(k=>[D.sp[k][1].split(' · ')[0],E.s[D.sp[k][0]]]).filter(x=>x[1]);
+ const voci=[...(g?[['Tutto il genere',g]]:[]),...(g&&sp.length<2?[]:sp)];
+ const ved=E.ved[n],rep=E.rep[n],col=E.col[n],st=E.st[n],cl=E.cla[n];
+ z.innerHTML=`${voci.length&&n!=='Senza nome'?`<h2>Dove viveva</h2>${voci.length>1?`<label class="sel"><span>Specie</span><select id="qualeS">${voci.map((v,i)=>`<option value="${i}">${esc(v[0])}</option>`).join('')}</select></label>`:''}<div class="scelte" role="group" aria-label="Ingrandimento"><button data-vic="0">Mondo</button><button data-vic="1">Da vicino</button></div><div id="carte"></div><p class="nota">Il punto indica il centro approssimato della formazione che ha dato i fossili, non il confine di dove viveva la specie. Terre di allora: Scotese e Wright, PaleoDEM (2018), un quadro ogni 5 milioni di anni; in marrone i rilievi.</p>`:''}
+ <h2>Dove vederlo</h2>${ved?`${perCont(E,ved,([m,t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${luogoM(E.mus[m])}<em>${TIPO_E[t]}</em></a></li>`)}<p class="nota">Dai siti dei musei o da fonti turistiche e giornalistiche, controllati a dicembre 2026. Le sale cambiano: verifica prima di partire.</p>`:'<p>Non ho trovato una fonte che confermi un reperto esposto al pubblico. Sotto trovi i musei che lo conservano: puoi chiedere a loro.</p>'}
+ ${rep?`<h3>Chi conserva i reperti principali</h3><ul class="mus">${rep.map(([m,c,k])=>`<li><div>${m>=0?luogoM(E.mus[m]):'<b>Museo non identificato con certezza</b>'}<small>${c.map(esc).join('; ')}${k>c.length?` e altri ${k-c.length}`:''}</small></div></li>`).join('')}</ul><p class="nota">Codici dalle tavole di Jones. Conservato non vuol dire esposto.</p>`:''}
+ ${col?`<details class="cap"><summary><b>Altre collezioni con suoi reperti</b><em>${col.length}</em></summary>${perCont(E,col,([m,k,pi])=>`<li><div>${luogoM(E.mus[m])}<small>${pi?'almeno ':''}${k} ${k===1?'reperto':'reperti'} in catalogo</small></div></li>`)}<p class="nota">Cataloghi pubblicati dai musei su GBIF, compresi calchi e frammenti. Di solito sono nei depositi.</p></details>`:''}
+ ${cl?`<h2>Classificazione completa</h2><p class="catena">${cl.map(c=>`<span>${c}</span>`).join(' › ')}</p><p class="nota">Secondo Jones, 2024–2026.</p>`:''}
+ ${st?`<h2>Studi scientifici</h2><ul class="studi">${st.map(([y,au,t,j,doi,k])=>`<li><a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener"><small>${esc(au)}, ${y}${k===2?' · descrizione originale':''}</small>${esc(t)}<small>${esc(j)}</small></a></li>`).join('')}</ul><p class="nota">Una scelta degli articoli che hanno ${n} nel titolo, dal catalogo OpenAlex.</p>`:''}`;
+ let vic=0,k=0;const agg=()=>{const c=$('#carte');if(!c)return;c.innerHTML=mappe(E,voci[k][1],vic);z.querySelectorAll('[data-vic]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vic===vic))};
+ if(voci.length){agg();z.querySelectorAll('[data-vic]').forEach(b=>b.onclick=()=>{vic=+b.dataset.vic;agg()});const s=$('#qualeS');if(s)s.onchange=()=>{k=+s.value;agg()}}
+ if(n===EN.at(-1)?.n&&POY){scrollTo(0,POY);POY=0}};
+/* ---------- elenchi ordinati ---------- */
+let LISTE=[];
+const gruppiSotto=nd=>[...new Set([...nd[2],...nd[3].flatMap(gruppiSotto)])];
+const rigaG=(D,g)=>{const a=ATLANTE.find(x=>x[0].split(' ')[0]===g),o=D.o[g];return `<li><button data-es="${g}"><i>${g}</i><small>${o[3].length>1?`${o[3].length} specie: `:''}<i>${o[3].join(', ')}</i> · ${a[2]} ${a[3]} · ${a[4]}</small></button></li>`};
+const nSpecie=(D,l)=>l.reduce((s,g)=>s+D.o[g][3].length,0);
+const fascia=(D,t,l,sub='',ap)=>{const i=LISTE.push(l)-1,tot=l.length||0;return `<details class="cap fas" data-lis="${i}" ${ap?'open':''}><summary><b>${t}</b><em>${sub.n??tot}</em></summary><ul class="ele"></ul>${sub.h||''}</details>`};
+const perParent=(D,nd,liv=0,gia=new Set())=>{let h='',n=0;const ok=g=>ATLANTE.filter(a=>a[7]===g).map(a=>a[0].split(' ')[0]);
+ nd[2].forEach(q=>{const l=[...new Set(ok(q))].filter(g=>!gia.has(g)),S={};l.forEach(g=>gia.add(g));l.forEach(g=>(S[D.o[g][0]]??=[]).push(g));n+=l.length;const ks=Object.keys(S).sort((a,b)=>(a!=='')-(b!==''));const base=q===nd[0]?'Base del gruppo o posizione incerta':`${q}${ks.length>1?': base o posizione incerta':''}`;ks.forEach(k=>h+=fascia(D,k||(ks.length===1?q:base),S[k],'',liv===0&&ks.length===1&&!nd[3].length))});
+ nd[3].forEach(x=>{const r=perParent(D,x,liv+1,gia);n+=r.n;if(r.n)h+=x[3].length||r.k>1?`<details class="cap fas ram"><summary><b>${x[0]}</b><em>${r.n}</em></summary><div class="dentroF">${r.h}</div></details>`:r.h.replace(/<b>[^<]*<\/b>/,`<b>${x[0]}</b>`)});
+ return {h,n,k:(h.match(/<details/g)||[]).length}};
+const elenco=(D,nd)=>{const gr=gruppiSotto(nd),T=[...new Set(ATLANTE.filter(a=>gr.includes(a[7])).map(a=>a[0].split(' ')[0]))];if(!T.length)return;LISTE=[];const z=$('#elenco');let h='';
+ if(ORDI==='parentela')h=perParent(D,nd).h;
+ else if(ORDI==='epoca')h=D.ep.map((e,i)=>[e,T.filter(g=>D.o[g][1]===i)]).filter(x=>x[1].length).map(([e,l])=>fascia(D,e,l)).join('');
+ else if(ORDI==='continente')h=[...D.ct,'Altro'].map(c=>[c,T.filter(g=>c==='Altro'?!D.o[g][2].length:D.o[g][2].includes(c))]).filter(x=>x[1].length).map(([e,l])=>fascia(D,e,l)).join('');
+ else{const A=[...T].sort((a,b)=>a.localeCompare(b));h=[...new Set(A.map(x=>x[0]))].map(c=>fascia(D,c,A.filter(x=>x[0]===c))).join('')}
+ const X=gr.flatMap(q=>D.x[q]||[]);if(X.length)h+=`<details class="cap fas"><summary><b>Altre specie di Paul, fuori dall’atlante</b><em>${X.length}</em></summary><ul class="ele">${X.map(([t,g])=>`<li><button data-es="${g}"><i>${esc(t)}</i></button></li>`).join('')}</ul></details>`;
+ z.innerHTML=h;$('#quanti').textContent=`${T.length} generi, ${nSpecie(D,T)+X.length} specie`;
+ document.querySelectorAll('[data-ord]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ord===ORDI));
+ const riempi=d=>{const u=d.querySelector(':scope>.ele');if(d.open&&u&&!u.innerHTML)u.innerHTML=LISTE[+d.dataset.lis].map(g=>rigaG(D,g)).join('')};
+ z.querySelectorAll('[data-lis]').forEach(d=>{d.ontoggle=()=>riempi(d);riempi(d)})};
+const mappaG=async(D,nd)=>{const z=$('#mappaG');if(!z)return;let E;try{E=await ext()}catch{z.remove();return}if($('#mappaG')!==z)return;const gr=gruppiSotto(nd),P=new Map();ATLANTE.filter(a=>gr.includes(a[7])).forEach(a=>{const g=E.g[a[0].split(' ')[0]];g&&g[2].forEach(p=>P.set(p[0]+','+p[1],[p[0],p[1]]))});if(!P.size)return;
+ z.innerHTML=`<h2>Dove sono stati trovati</h2><figure>${disegna(E,[...P.values()],null,0,`Luoghi dei ritrovamenti: ${nd[0]}`)}<figcaption>${P.size} ${P.size===1?'area':'aree'} di ritrovamento, sulle terre di oggi. Apri un genere per vedere anche quelle del suo tempo.</figcaption></figure>`};
+let POY=0;
 const TORNA_E=`<button class="x torna" data-a="indE" aria-label="Indietro">${ICO.sx}</button><h1>`;
 const pagGruppo=(D,n)=>{const g=D.g[n],nd=(function f(x){return x[0]===n?x:x[3].map(f).find(Boolean)})(ALBERO),ix=ATLANTE.map((a,i)=>i).filter(i=>g.g.includes(ATLANTE[i][7])),miei=[...ix.map(nomeA),...(g.alt||[])];
  let ritr=miei;if(!RIT.some(r=>miei.includes(r.n))&&nd){const tt=[];(function f(x){tt.push(...x[2]);x[3].forEach(f)})(nd);ritr=ATLANTE.filter(a=>tt.includes(a[7])).map(a=>a[0].split(' ')[0])}
@@ -340,7 +389,9 @@ const pagGruppo=(D,n)=>{const g=D.g[n],nd=(function f(x){return x[0]===n?x:x[3].
  ${g.p.length?`<h2>Da leggere nel manuale</h2><ul class="ris">${g.p.map(x=>{const v=INDICE[x.split('.')[0]-1].v.find(y=>y[1]===x);return `<li><button data-par="${x}"><small>${x}</small>${v?v[2]:''}</button></li>`}).join('')}</ul>`:''}
  ${g.a.length?`<h2>Tutti i passaggi sul gruppo</h2><p class="nota">Tocca un passaggio per aprirlo nel manuale.</p>${perArg(D,g.a,'a')}`:n==='Dinosauri'?'<h2>I passaggi</h2><p>Dei dinosauri in generale parla tutto il manuale. Apri un gruppo per trovare i suoi passaggi.</p>':''}
  ${g.b.length?`<h2>Passaggi sui singoli generi</h2>${perArg(D,g.b,'b')}`:''}
- ${ix.length||g.alt?.length?`<h2>I generi</h2>${g.g.map(q=>{const l=ix.filter(i=>ATLANTE[i][7]===q);return `${g.g.length>1?`<h3>${q}</h3>`:''}${chipE([...new Set(l.map(nomeA))])}`}).join('')}${g.alt?.length?`${chipE(g.alt)}<p class="nota">Solo quelli che il manuale nomina: l’atlante non comprende questo gruppo.</p>`:''}`:''}</div>`;attivaArg(D);pigre()};
+ <div id="mappaG"></div>
+ ${nd&&gruppiSotto(nd).length?`<h2>Tutte le specie</h2><p id="quanti"></p><p class="eti">Ordina per</p><div class="scelte ordi" role="group" aria-label="Ordina per">${[['parentela','Parentela'],['epoca','Epoca'],['continente','Continente'],['az','A–Z']].map(([k,t])=>`<button data-ord="${k}">${t}</button>`).join('')}</div><div id="elenco"></div><p class="nota">Prima la specie tipo, poi le altre che Paul mette nello stesso genere. Un genere trovato in più continenti compare in ciascuno.</p>`:''}
+ ${g.alt?.length?`<h2>I generi nominati</h2>${chipE(g.alt)}<p class="nota">Solo quelli che il manuale nomina: l’atlante non comprende questo gruppo.</p>`:''}</div>`;attivaArg(D);pigre();if(nd&&gruppiSotto(nd).length){elenco(D,nd);mappaG(D,nd);document.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{ORDI=b.dataset.ord;elenco(D,nd)})}};
 const pagGenere=(D,n)=>{const [pp,sp,al]=D.e[n]||[[],[],''],a=ATLANTE.find(x=>x[0].split(' ')[0]===n),r=RIT.find(x=>x.n===n),q=r?suDi(r).length:0;
  const gr=a?Object.values(D.g).find(g=>g.g.includes(a[7]))?.n:al,c=r&&(r.h?{h:`<figure><button class="foto" data-z="${r.img}" aria-label="Ingrandisci"><img data-f="${r.img}" class="pigra" alt="${n}"></button><figcaption><span class="cr">${r.cr}</span></figcaption></figure>${r.h}`}:LEZIONI[41].flatMap(t=>t.c).find(c=>c.t.replace(/<[^>]+>/g,'')===n));
  const fo=a&&a[4].split(', '),vic=fo&&fo.length>1?[...new Set(ATLANTE.filter(x=>x!==a&&x[4].split(', ').length>1&&x[4].split(',')[0]===fo[0]&&x[4].split(', ').at(-1)===fo.at(-1)).map(x=>x[0].split(' ')[0]))].filter(x=>x!==n):[];
@@ -350,11 +401,12 @@ const pagGenere=(D,n)=>{const [pp,sp,al]=D.e[n]||[[],[],''],a=ATLANTE.find(x=>x[
  ${a?`<dl class="dati2"><dt>Specie tipo</dt><dd><i>${a[0]}</i></dd><dt>Quando</dt><dd>${a[2]} ${a[3]}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd></dl>`:'<p class="nota">Non ha una riga nell’atlante. Qui trovi dove il manuale ne parla.</p>'}
  ${c?`<div class="teo">${c.h}</div>`:''}
  ${r?`<div class="stato"><p><b>${['Ancora da trovare','Incontrato','Conosciuto'][livello(r)]}</b>${livello(r)===1&&q?` · ${sapute(r)} di ${Math.min(3,q)} risposte giuste per conoscerlo`:livello(r)?'':' · si sblocca con una delle tappe qui sotto'}</p>${q?`<button class="bott" data-su="${n}">${Math.min(LUNGO(),q)===1?'Una domanda':Math.min(LUNGO(),q)+' domande'} su di lui</button>`:''}<details class="cap"><summary><b>Tappe che ne parlano</b><em>${r.tp.length}</em></summary><ul class="ind">${r.tp.map(id=>{const t=TAPPE.find(t=>t.id===id);return `<li><button data-t="${id}"><span>${t.l}</span>${t.t}</button></li>`}).join('')}</ul></details></div>`:''}
+ <div id="extra"><p class="attesa">Apro mappe e musei…</p></div>
  ${sp.length?`<h2>${sp.length===1?'La specie':`Le specie: ${sp.length}`}</h2><p class="nota">Secondo Paul, 2024. Quando lui unisce generi diversi, il nome può cambiare.</p><ul class="ris pas">${sp.map(k=>{const [i,t]=D.sp[k],z=t.split(' · ');return `<li><button data-r="42,${i}"><span><b>${esc(z[0])}</b><br>${esc(z.slice(1).join(' · '))}</span></button></li>`}).join('')}</ul>`:''}
  ${pp.length?`<h2>Dove ne parla il manuale</h2>${perArg(D,pp,'a')}`:''}
  ${vic.length?`<h2>Stessa formazione</h2><p class="nota">Altri generi dell’atlante trovati nella stessa formazione. Non è detto che siano vissuti nello stesso momento.</p>${chipE(vic)}`:''}
  ${gr?`<h2>Come viveva?</h2><p>Per abitudini, nidi e difesa guarda la sintesi del gruppo.</p><button class="bott piano" data-eg="${gr}">Apri ${gr}</button>`:''}</div>`;
- if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>d.open=true);attivaArg(D);if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>riempiE(D,d));pigre()};
+ if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>d.open=true);attivaArg(D);if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>riempiE(D,d));pigre();completa(D,n)};
 const casaE=D=>{const V=Object.values(D.g).filter(g=>g.vic),T=Object.keys(D.e),lett=[...new Set(T.map(x=>x[0]))];
  app.innerHTML=testata('Enciclopedia',`<p>${Object.keys(D.g).length} gruppi, ${T.length-1} generi, ${D.p.length.toLocaleString('it-IT')} passaggi del manuale.</p><input class="cerca" id="cercaE" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca un gruppo o un genere" placeholder="Un gruppo o un genere">`).replace('<h1>',TORNA_E)+`<div class="dentro pag enc"><div id="trovE"></div><div id="tuttoE"><h2>L’albero dei gruppi</h2><p class="nota">Tocca + per scendere di un livello, il nome per aprire la pagina.</p><button class="gett" data-tuttie="1"></button><ul class="alberoE" id="alberoE"></ul><p class="nota">È lo schema classico, semplificato. La posizione di alcuni gruppi è discussa: ne parla il <button class="vaipar" data-par="4.16">${ICO.libro}4.16</button></p><h2>Vicini, ma non dinosauri</h2><ul class="gruE">${V.map(g=>`<li style="--l:0"><button data-eg="${g.n}"><b>${g.n}</b></button></li>`).join('')}</ul><h2>I generi dalla A alla Z</h2>${lett.map(x=>{const l=T.filter(y=>y[0]===x);return `<details class="cap let" data-let="${x}"><summary><b>${x}</b><em>${l.length}</em></summary><div></div></details>`}).join('')}</div></div>`;alberoE();
  document.querySelectorAll('[data-let]').forEach(d=>{const k=d.dataset.let,u=d.lastElementChild,m=()=>{if(!u.innerHTML)u.innerHTML=chipE(T.filter(y=>y[0]===k))};if(LE.has(k)){d.open=true;m()}d.ontoggle=()=>{if(d.open){LE.add(k);m()}else LE.delete(k)}});
@@ -365,7 +417,7 @@ const casaE=D=>{const V=Object.values(D.g).filter(g=>g.vic),T=Object.keys(D.e),l
 const pagE=async()=>{const io=EN.at(-1),y=POI;POI=0;if(!ENC)app.innerHTML=testata('Enciclopedia').replace('<h1>',TORNA_E)+'<div class="dentro pag"><p class="attesa">Apro l’enciclopedia…</p></div>';
  let D;try{D=await enc()}catch{if(document.body.dataset.v==='enc')app.innerHTML=testata('Enciclopedia').replace('<h1>',TORNA_E)+'<div class="dentro pag"><p>Non riesco ad aprirla. Controlla la connessione e riprova.</p></div>';return}
  if(document.body.dataset.v!=='enc'||EN.at(-1)!==io)return;
- if(!io)casaE(D);else if(io.t==='g')pagGruppo(D,io.n);else pagGenere(D,io.n);
+ if(!io)casaE(D);else if(io.t==='g')pagGruppo(D,io.n);else{POY=y;pagGenere(D,io.n)}
  if(io?.ap)io.ap.forEach(k=>{const d=document.querySelector(`[data-arg="${k[0]}"]`);if(d){d.open=true;riempiE(D,d,k[1])}});
  scrollTo(0,y)};
 const tornaE=()=>{POI=RE.y;vai('enc')};
