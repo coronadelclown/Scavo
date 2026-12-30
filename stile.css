@@ -32,17 +32,21 @@ a{color:inherit}
 .ripasso{background:var(--bg);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;margin-bottom:22px;font-weight:600}
 .ripasso b{font:800 26px/1 Titoli}
 /* Strati */
-.lez+.futura{margin-top:26px}.strato h2+.futura{margin-top:18px}
 .mini{width:120px;margin:34px 0 0 auto}
 .strato,.fondo{margin-top:-1px}
 .strato{position:relative;background:var(--s);color:#fff;padding:44px 0 34px;overflow:hidden}
 .strato::before{content:"";position:absolute;inset:0 0 auto;height:18px;background:var(--p);clip-path:polygon(0 0,100% 0,100% 35%,88% 80%,71% 40%,55% 100%,38% 45%,22% 90%,9% 40%,0 75%)}
 .strato h2{font-size:28px;margin-bottom:4px}
 .strato>.fossile{position:absolute;width:210px;opacity:.2;right:-30px;top:40px}
-.lez{margin-top:26px}
-.lez h3{font-size:20px;font-weight:700;display:flex;gap:10px;align-items:baseline}
-.lez h3 span{font-size:15px;opacity:.85;flex:none}
-.tappe{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.lez{border-top:1px solid #fff4}
+.strato h2+*{margin-top:18px}
+.lez summary{display:flex;gap:10px;align-items:center;min-height:56px;padding:8px 0;cursor:pointer;list-style:none;font-size:19px;line-height:1.25}
+.lez summary::-webkit-details-marker{display:none}
+.lez summary span,.futura span{flex:none;width:1.9em;font-weight:700}.lez summary b{font-family:Titoli;flex:1}
+.lez summary em{font-style:normal;font-weight:700;font-size:15px;background:#fff;color:#17302f;border-radius:9px;padding:5px 10px;flex:none}
+.liv{font-weight:700;margin-top:10px}
+.lez[open]{padding-bottom:30px}
+.tappe{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px}
 .tappa{display:flex;align-items:center;gap:16px;margin-left:var(--x);width:max-content;max-width:calc(100% - var(--x))}
 .nodo{flex:none;width:76px;height:76px;border-radius:50% 46% 52% 48%;background:#fff;color:#17302f;display:grid;place-items:center;font:800 26px Titoli;box-shadow:0 6px 0 #0004}
 .nodo svg{width:34px;height:34px}
@@ -50,7 +54,7 @@ a{color:inherit}
 .fatta .nodo{background:#17302f;color:#fff}
 .ora .nodo{outline:4px solid #fff;outline-offset:5px}
 .tappa b{display:block;font:700 18px/1.2 Titoli}.tappa small{font-size:15px}
-.futura{display:flex;gap:10px;padding:9px 0;border-top:1px solid #fff4;font-size:16px}.futura span{flex:none;width:1.9em;font-weight:700}
+.futura{display:flex;gap:10px;padding:9px 0;border-top:1px solid #fff4;font-size:17px;opacity:.85}
 .fondo{background:#1f2b2b;color:#fff;padding:36px 0 48px}.fondo h2{font-size:24px;margin-bottom:10px}
 .fondo .riga{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
 .fondo textarea{width:100%;height:90px;font:14px/1.4 monospace;border-radius:10px;padding:10px;margin-top:12px;background:#fff;color:#111}
@@ -87,7 +91,7 @@ figcaption{font-size:13px;color:var(--tenue);margin-top:6px;text-align:center}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video span{display:grid;justify-items:center;gap:12px;font:700 19px Titoli;padding:16px;text-align:center}.video svg{width:72px}
 .nota{font-size:15px;color:var(--tenue);margin-top:12px}
-.g{border-bottom:2px dotted var(--terra);cursor:pointer}
+.g[data-g]{border-bottom:2px dotted var(--terra);cursor:pointer}
 .fine{text-align:center;padding-block:30px}.fine svg{width:190px;margin:auto;display:block}.fine h2{font-size:36px;margin:16px 0 8px}
 .conti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}.conti div{background:var(--piano);border-radius:14px;padding:14px 6px;font-size:15px}.conti b{display:block;font:800 30px/1.1 Titoli}
 /* Finestre */
@@ -99,3 +103,35 @@ figcaption{font-size:13px;color:var(--tenue);margin-top:6px;text-align:center}
 dl{margin:0}dt{font:700 18px/1.2 Titoli;margin-top:14px}dd{margin:2px 0 0}
 @media(min-width:700px){#sopra:not(:empty){place-items:center}.foglio{max-width:600px;border-radius:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Teoria: testo del manuale */
+.nav{display:flex;gap:10px}.nav .bott{flex:1}.nav .piano{flex:0 1 38%}
+.salta{flex:none;min-height:44px;font-weight:700;font-size:15px;color:var(--tenue);padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.teo{font-size:18px;line-height:1.55;overflow-wrap:break-word}.teo+.teo{border-top:1px solid var(--linea);margin-top:26px;padding-top:22px}
+.teo h3{font-size:21px;margin:24px 0 10px}.teo p{margin:0 0 12px}.teo ul,.teo ol{margin:0 0 14px;padding-left:22px}.teo li{margin-bottom:7px}
+.teo.intro h2{font-size:30px}.teo.intro svg{width:150px;margin:20px auto;display:block}
+.teo .chiave{background:#17455c;color:#fff;border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:19px;line-height:1.42}.teo .chiave p{margin:0}
+.teo .dubbio,.teo .leggi,.teo .numero{border-radius:14px;padding:14px 16px;margin:14px 0 16px;background:var(--piano)}.teo .dubbio{background:light-dark(#fbeedd,#3b2d1b)}
+.teo .dubbio>:last-child,.teo .leggi>:last-child,.teo .numero>:last-child{margin-bottom:0}.teo .t{font:700 19px/1.25 Titoli;margin-bottom:6px}
+.teo .numero p:first-child b{font:800 32px/1.1 Titoli;color:light-dark(#b4532a,#ff9d6e)}
+.teo figure{margin:16px 0 20px}.teo figure .foto img{max-height:58vh}.teo figcaption{text-align:left;font-size:15px;line-height:1.4;color:var(--ink)}.cr{color:var(--tenue);font-size:13px}
+.teo table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.35;margin:6px 0 16px}
+.teo .dati th{text-align:left}.teo .dati td,.teo .dati th{padding:9px 8px 9px 0;border-bottom:1px solid var(--linea);vertical-align:top}.teo .dati thead th{border-bottom:2px solid var(--ink)}
+.teo .passi,.teo .flusso,.teo .periodi{border-collapse:separate;border-spacing:0 6px}
+.teo .passi th{width:38px;background:#b4532a;color:#fff;border-radius:10px 0 0 10px}.teo .passi td{background:var(--piano);padding:10px 12px;border-radius:0 10px 10px 0}
+.teo .flusso td{background:var(--piano);padding:10px 12px;border-radius:10px;width:46%}.teo .flusso .a{background:#17455c;color:#fff}.teo .flusso .fr{background:none;width:8%;padding:0;text-align:center;font-size:20px;color:light-dark(#b4532a,#ff9d6e)}
+.teo .periodi th{width:112px;text-align:left;padding:10px;border-radius:10px 0 0 10px}.teo .periodi small{display:block;font-weight:400}.teo .periodi td{background:var(--piano);padding:10px 12px;border-radius:0 10px 10px 0}
+.teo .tri,.teo .flusso .tri{background:#8e4a9b;color:#fff}.teo .giu,.teo .flusso .giu{background:#34b2c9;color:#10252b}.teo .cre,.teo .flusso .cre{background:#7fc64e;color:#10252b}.teo .pal,.teo .flusso .pal{background:#fd9a52;color:#10252b}
+.teo .dati .tri,.teo .dati .giu,.teo .dati .cre,.teo .dati .pal{padding-left:8px}
+.teo .lav{background:#cfe0ea;color:#10252b}.teo .ros{background:#f3d9ce;color:#10252b}.teo .gri{background:#e6e6e2;color:#10252b}.teo .dati .lav,.teo .dati .ros,.teo .dati .gri{padding-left:8px}
+.tri::before{content:"▲ "}.giu::before{content:"● "}.cre::before{content:"■ "}.pal::before{content:"◆ "}
+.teo .si{color:var(--si);font-weight:700}.teo .no{color:var(--no);font-weight:700}
+sup.n{line-height:0;font-size:.72em}.nn{color:light-dark(#b4532a,#ff9d6e);font-weight:700;cursor:pointer;padding:8px 5px}.chiave .nn{color:#ffcf9e}
+.fonti{font-size:15px;line-height:1.45;border-top:1px solid var(--linea);margin-top:18px}.fonti summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--tenue);cursor:pointer}.fonti p{margin-bottom:8px}
+.tab{overflow-x:auto}.foglio.alto{height:92vh;max-height:92vh}.stic{position:sticky;top:-22px;background:var(--bg);z-index:2;padding:8px 0}
+@media(max-width:480px){.barra .tit{width:100%}.gett{font-size:15px;padding:6px 10px}}
+.teo .tab{hyphens:auto}.teo .tab td,.teo .tab th{overflow-wrap:break-word}
+@media(max-width:600px){.teo table{font-size:15px}
+.pila thead{display:none}.pila tr{display:block;padding:12px 0;border-bottom:1px solid var(--linea)}.teo .pila td,.teo .pila th{display:block;border:0;padding:2px 0}
+.teo .pila td[data-l]:not(:first-child)::before{content:attr(data-l) " ";font-weight:700}.teo .pila td:first-child,.teo .pila th:first-child{font-size:18px;font-weight:700}
+.teo .pila .tri,.teo .pila .giu,.teo .pila .cre,.teo .pila .pal{padding:3px 10px;border-radius:8px;margin:4px 0;width:fit-content}}
