@@ -18,7 +18,7 @@ for(const l in LEZIONI){LEZIONI[l].sort((a,b)=>(a.liv||1)-(b.liv||1));for(const 
 /* -1 = solo teoria letta */
 const fatta=t=>P.fatte[t.id]!==undefined&&(P.fatte[t.id]>=0||!t.nd);
 const daRipassare=()=>Object.keys(P.carte).filter(i=>DOMANDE[i]&&P.carte[i].q<=giorno()).sort((a,b)=>P.carte[a].b-P.carte[b].b);
-const STRATI=['#b5532f','#8a6a1f','#3f7a4f','#1f7078','#4a5f9c','#7a4a86','#a0413f','#3b4a55'];
+const STRATI=['#2f6f3e','#6a6a14','#1f6650','#0f6a70','#9a3560','#1b5f86','#254f86','#1c3a5c'];
 /* ---------- aiuti ---------- */
 const $=s=>document.querySelector(s),app=$('#app'),sopra=$('#sopra');
 const mischia=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -26,7 +26,7 @@ const ICO={
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',
 ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg>',
 sole:'<svg viewBox="0 0 24 24" fill="#e39a1c" aria-hidden="true"><circle cx="12" cy="12" r="6"/><g stroke="#e39a1c" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6L6 6M18 18l1.4 1.4M19.4 4.6L18 6M6 18l-1.4 1.4"/></g></svg>',
-osso:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9a3 3 0 1 1 4-4 3 3 0 0 1-.4 3l7.4 7.4a3 3 0 1 1 3 3.6 3 3 0 1 1-3.6-3L8 8.600A3 3 0 0 1 5 9z"/></svg>',
+osso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.500V14C8.500 11 5.500 9.500 2.500 9.200C3 5.500 6.500 3 11 2.700L12 7L13 2.700C17.500 3 21 5.500 21.500 9.200C18.500 9.500 15.500 11 12 14"/></svg>',
 libro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>',
 sx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>',
 dx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>',
@@ -46,21 +46,7 @@ occhio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 ore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 3v18M5 6h12M5 12h7M5 18h15"/></svg>',
 ramo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14L4 4M12 14l8-10M8 9l3-5"/></svg>',
 carte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>',
-play:'<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#c4532f"/><path d="M29 22l22 14-22 14z" fill="#fff"/></svg>'};
-/* Il piccione guida */
-const PICCIONE=(giu='')=>`<svg viewBox="0 0 200 210" role="img" aria-label="Il piccione che fa da guida">
-<path d="M34 128 L4 158 L20 170 L64 158z" fill="#51646e"/><path d="M8 155l16 13" stroke="#25343b" stroke-width="7"/>
-<path d="M88 176v26M112 176v26" stroke="#d8553d" stroke-width="7" stroke-linecap="round"/><path d="M76 205h26M100 205h26" stroke="#d8553d" stroke-width="7" stroke-linecap="round"/>
-<path d="M36 132c2-34 34-44 56-56 8-5 10-14 10-24 0-20 15-34 34-34s32 14 32 33c0 22-8 34-10 54-3 42-26 74-64 74-34 0-60-16-58-47z" fill="#8fa5b1"/>
-<path d="M104 62c16 14 42 14 63-2 0 14-5 25-7 38-20 13-46 10-62-10 5-7 7-15 6-26z" fill="#4d8f7d"/><path d="M99 86c17 18 42 20 61 10l-1 9c-20 10-48 8-66-13z" fill="#8a5a96"/>
-<path d="M44 124c22-24 56-22 74 2-8 26-34 40-66 32-12-6-14-22-8-34z" fill="#b9c8d0"/><path d="M60 130l12 30M84 122l8 34" stroke="#3b4c55" stroke-width="7" stroke-linecap="round"/>
-<circle cx="142" cy="44" r="10" fill="#fff"/><circle cx="142" cy="44" r="7.500" fill="#e2772c"/><circle cx="143" cy="44" r="4" fill="#17302f"/>
-<path d="M165 42l24 9-25 8z" fill="#3b4148"/><path d="M160 38c6-3 12 0 12 5l-10 4z" fill="#fff"/>
-<path d="M108 30c4-20 20-28 36-26 16 2 26 12 26 24l12 5c-24 6-52 5-74-3z" fill="#d9a53a"/><path d="M110 28c18 6 42 7 62 3" stroke="#8a5f16" stroke-width="5" fill="none"/>${giu}</svg>`;
-const FOSSILI=[
-'<svg class="fossile" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="9" aria-hidden="true"><path d="M100 100c0-8 12-8 12 2 0 16-26 16-28-4-2-26 42-30 46 2 4 38-64 42-68-2-4-54 86-60 92 2 4 60-108 72-118 0"/><path d="M60 40l14 18M106 24l-2 22M152 46l-16 14M176 92l-22 4M166 140l-20-12M120 172l-6-22M70 164l12-18M34 122l22-8"/></svg>',
-'<svg class="fossile" viewBox="0 0 200 160" fill="#fff" aria-hidden="true"><path d="M30 60c-20-6-24-34-4-40 10-3 20 4 22 14 16-4 26 10 20 24l70 44c10-10 28-6 30 8 14 0 22 14 16 26-8 14-28 12-34 0-14 6-28-6-24-20L56 74c-8 6-20 2-26-14z"/></svg>',
-'<svg class="fossile" viewBox="0 0 200 200" fill="#fff" aria-hidden="true"><path d="M92 190c-26-4-30-30-14-46L44 78c-6-14 10-22 18-8l28 50 2-94c0-16 20-16 20 0l4 94 26-52c8-14 26-6 18 10l-34 68c14 18 6 44-34 44z"/></svg>'];
+play:'<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#f4c430"/><path d="M29 22l22 14-22 14z" fill="#12302c"/></svg>'};
 /* ---------- figure: file normali, oppure cifrati se c'è la serratura ---------- */
 const urlFig={};
 const figura=n=>urlFig[n]??=(window.APRI_FIGURA?window.APRI_FIGURA(n):Promise.resolve(`img/${n}.webp`)).catch(e=>{delete urlFig[n];throw e});
@@ -104,7 +90,7 @@ const vesti=()=>{const r=document.documentElement;AS.tema==='auto'?delete r.data
  document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===AS.tema));
  document.querySelectorAll('[data-car]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.car===+!!AS.grazie));
  const z=$('#zoomv');if(z)z.textContent=Math.round(AS.zoom*100)+'%';
- const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).getPropertyValue(document.body.dataset.v==='percorso'?'--barra':'--barra2').trim()||'#bfe0ea';
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).getPropertyValue(document.body.dataset.v==='percorso'?'--barra':'--barra2').trim()||'#cfe9dc';
  try{localStorage.setItem('scavo-aspetto',JSON.stringify(AS))}catch{}};
 const temi=()=>`<div class="scelte" role="group" aria-label="Tema">${[['auto','Automatico'],['chiaro','Chiaro'],['seppia','Seppia'],['scuro','Scuro']].map(([k,t])=>`<button data-tema="${k}">${t}</button>`).join('')}</div>`;
 /* ---------- figure a tutto schermo: pizzica, trascina, doppio tocco ---------- */
@@ -249,7 +235,7 @@ const apriProva=k=>{const p=PROVE(k),v=P.prove[k];apri(`<div class="foglio" role
 const fineProva=()=>{const {k,p}=G.prova,ok=G.primi,n=G.dom,v=ok===n?31:Math.round(30*ok/n),pre=P.prove[k];
  if(!pre||v>=pre.v)P.prove[k]={v,g:giorno()};P.punti+=ok*10;if(!P.giorni.includes(giorno()))P.giorni.push(giorno());salva();
  const T=new Map();for(const s of G.err)T.set(s.tp,(T.get(s.tp)||0)+1);const man=p.lez.flatMap(l=>LEZIONI[l]).filter(t=>!fatta(t)).length;
- app.innerHTML=`<div class="dentro fine">${PICCIONE()}<p class="eti" style="margin-top:14px">${p.nome}</p><h2 class="voto">${dettoVoto(v)}</h2><p>${v>=30?'Meglio di così non si può.':v>=p.basta?'La padroneggi.':v>=18?'Prova superata. Qualcosa si può ancora sistemare.':'Non ancora. Rileggi i paragrafi qui sotto e riprova.'}</p>
+ app.innerHTML=`<div class="dentro fine">${DEINO(v>=18?'festa':'dubbio')}<p class="eti" style="margin-top:14px">${p.nome}</p><h2 class="voto">${dettoVoto(v)}</h2><p>${v>=30?'Meglio di così non si può.':v>=p.basta?'La padroneggi.':v>=18?'Prova superata. Qualcosa si può ancora sistemare.':'Non ancora. Rileggi i paragrafi qui sotto e riprova.'}</p>
  <div class="conti"><div><b>${ok}/${n}</b>giuste</div><div><b>+${ok*10}</b>punti</div><div><b>${P.prove[k].v>30?'30L':P.prove[k].v}</b>il migliore</div></div></div>
  <div class="dentro pag" style="padding-top:0">${T.size?`<h2>Da rileggere</h2><ul class="capi rile">${[...T].sort((a,b)=>b[1]-a[1]).map(([t,e])=>{const pg=[...new Set(t.c.map(c=>c.n).filter(Boolean))],vv=pg.map(x=>INDICE[t.l-1].v.find(y=>y[1]===x)).filter(Boolean)[0];return `<li><button ${vv?`data-v="${vv[0]}"`:`data-c="${t.l}"`}><span>${t.l}</span><span><b>${t.t}</b><small>${pg.length?'Paragrafo '+pg.slice(0,3).join(', '):'Capitolo '+t.l} · ${e} ${e===1?'errore':'errori'}</small></span><i></i></button></li>`}).join('')}</ul><p class="nota">Le domande sbagliate tornano domani nel ripasso.</p>`:''}
  ${v>=p.basta&&man?`<button class="bott" data-salta="${k}">Segna come fatte le ${man} tappe che mancano</button>`:''}<button class="bott ${v>=p.basta&&man?'piano':''}" style="margin-top:10px" data-a="casa">Torna al percorso</button><button class="bott piano" style="margin-top:10px" data-pr="${k}">Rifai la prova</button></div>`;scrollTo(0,0);G=null};
@@ -492,10 +478,10 @@ const casa=()=>{
  app.innerHTML=`<div class="cielo"><div class="dentro"><div class="barra"><span class="tit">Dinosauria</span>
  <span class="gett" title="Giorni di fila">${ICO.sole}<span>${serie()} ${serie()===1?'giorno':'giorni'}</span></span>
 </div>
- <div class="scena"><div><h1>${n?(pros?'Si continua a scavare':'Tutto scavato, per ora'):'Un piccione è un dinosauro'}</h1><p>${n?`${n} tappe su ${TAPPE.length} · ${P.punti} punti`:'E ti farà da guida. Scendi uno strato alla volta, una tappa al giorno.'}</p>
- ${pros?`<button class="bott" data-t="${pros.id}">${n?'Continua':'Comincia'}: ${pros.t}</button>`:`<button class="bott" data-a="libero">Domande a caso</button>`}</div>${PICCIONE()}</div>
- ${rip?`<button class="ripasso" data-a="ripasso"><span>Da ripassare oggi</span><b>${rip}</b></button>`:''}${IN_APP()||AS.noinst?'':`<div class="inst"><button data-a="${MOBILE?'installa':'mostraTu'}">${ICO.giu}<span><b>${MOBILE?'Scarica l’app sul telefono':'Mettila sul telefono'}</b><small>${MOBILE?'Icona, schermo intero, uso senza rete':'Inquadra un codice e continua da lì'}</small></span></button><button class="x" data-a="noinst" aria-label="Nascondi">${ICO.x}</button></div>`}</div></div>`+
- PERCORSO.map(([nome,lez],k)=>`<section class="strato" style="--s:${STRATI[k]};--p:${k?STRATI[k-1]:'#5d8a4a'}">${FOSSILI[k%3]}<div class="dentro"><h2>${nome}</h2>`+
+ <div class="scena">${SCENA()}<div class="dice"><h1>${n?(pros?'Il fiume continua':'Sei arrivato in fondo'):'Benvenuto nel Cretaceo'}</h1><p>${n?`${n} tappe su ${TAPPE.length} · ${P.punti} punti`:'Ti fa da guida un Deinocheirus. Si parte dalle chiome e si scende fino al fondo del fiume.'}</p>
+ ${pros?`<button class="bott" data-t="${pros.id}">${n?'Continua':'Comincia'}: ${pros.t}</button>`:`<button class="bott" data-a="libero">Domande a caso</button>`}</div>${VOLO()}${DEINO()}</div></div>
+ <div class="acqua"><div class="dentro">${rip?`<button class="ripasso" data-a="ripasso"><span>Da ripassare oggi</span><b>${rip}</b></button>`:''}${IN_APP()||AS.noinst?'':`<div class="inst"><button data-a="${MOBILE?'installa':'mostraTu'}">${ICO.giu}<span><b>${MOBILE?'Scarica l’app sul telefono':'Mettila sul telefono'}</b><small>${MOBILE?'Icona, schermo intero, uso senza rete':'Inquadra un codice e continua da lì'}</small></span></button><button class="x" data-a="noinst" aria-label="Nascondi">${ICO.x}</button></div>`}</div>${RIVA()}</div></div>`+
+ PERCORSO.map(([nome,lez],k)=>`<section class="strato" style="--s:${STRATI[k]};--p:${k?STRATI[k-1]:'var(--s0)'}">${BORDO(k)}${VITA[k]()}<div class="dentro"><h2>${nome}</h2>`+
  lez.map(([num,tit])=>{const L=LEZIONI[num],vp=P.prove['l'+num];if(!L)return `<div class="futura"><span>${num}</span>${tit}</div>`;
   const fatte=L.filter(fatta).length;let liv=0;
   return `<details class="lez" ${(ricordo?ricordo.a.includes(String(num)):pros&&pros.l===num)?'open':''} data-l="${num}"><summary><span>${num}</span><b>${tit}</b><em>${fatte}/${L.length}</em></summary><button class="leggilo" data-c="${num}">${ICO.libro}Leggi il capitolo</button><button class="leggilo" data-pr="l${num}">${ICO.penna}${vp?`Prova: ${dettoVoto(vp.v)}`:'Fai la prova'}</button><ol class="tappe">`+L.map((t,i)=>{const f=fatta(t),v=t.liv||1,cap=v!==liv?`<li class="liv">${['Essenziale','Approfondimenti','Nel dettaglio'][v-1]}</li>`:'';liv=v;return `${cap}<li><button class="tappa ${f?'fatta':''} ${t===pros?'ora':''}" style="--x:${X[i%4]}" data-t="${t.id}"><span class="nodo">${f?ICO.ok:i+1}</span><span><b>${t.t}</b><small>${f?(t.nd?P.salt[t.id]?'Superata con la prova':`Fatta: ${P.fatte[t.id]}% al primo colpo`:'Teoria letta'):`${t.c.length} ${t.c.length===1?'scheda':'schede'}${t.nd?` e ${t.nd} domande`:', domande in arrivo'}${P.fatte[t.id]===-1?' · teoria letta':''}${t.s.some(s=>s.k==='video')?' · video':''}`}</small></span></button></li>`}).join('')+'</ol></details>'}).join('')+`<button class="provone" data-pr="s${k}">${ICO.penna}<span><b>Prova della sezione</b><small>${P.prove['s'+k]?`Voto migliore: ${dettoVoto(P.prove['s'+k].v)}`:'20 domande miste, voto in trentesimi'}</small></span></button></div></section>`).join('')+
@@ -535,9 +521,9 @@ const scelte=(el,s,opz,giusta)=>{const d=document.createElement('div');d.classNa
  const v=el.querySelector('.vuoto');if(v)v.textContent=b.textContent;
  pronto(()=>{const ok=sc.textContent===giusta;d.querySelectorAll('.o').forEach(x=>{x.classList.remove('sel');if(x.textContent===giusta)x.classList.add('ok')});if(!ok)sc.classList.add('ko');dopo(s,ok)})}};
 const TIPI={
- teoria(el,{c,i,n}){el.innerHTML=`<p class="eti">${c.n?`${c.n} · `:''}Teoria, ${i+1} di ${n}</p><div class="teo${c.intro?' intro':''}"><h2>${c.t}</h2>${c.intro?PICCIONE():''}${c.h}</div>`;
+ teoria(el,{c,i,n}){el.innerHTML=`<p class="eti">${c.n?`${c.n} · `:''}Teoria, ${i+1} di ${n}</p><div class="teo${c.intro?' intro':''}"><h2>${c.t}</h2>${c.intro?DEINO('legge'):''}${c.h}</div>`;
   sotto(`<div class="nav">${G.i?'<button class="bott piano" data-a="indietro">Indietro</button>':''}${AVANTI}</div>`)},
- soglia(el,{n}){el.innerHTML=`<div class="fine">${PICCIONE()}<h2>Ora tocca a te</h2><p>${n} domande su quello che hai letto. Se ti serve, il libro in alto riapre la teoria.</p></div>`;
+ soglia(el,{n}){el.innerHTML=`<div class="fine">${DEINO()}<h2>Ora tocca a te</h2><p>${n} domande su quello che hai letto. Se ti serve, il libro in alto riapre la teoria.</p></div>`;
   sotto('<div class="nav"><button class="bott piano" data-a="indietro">Indietro</button><button class="bott" data-a="avanti">Comincia</button></div>')},
  aperta(el,s){el.innerHTML=`<p class="eti">Rispondi a mente</p><h2>${s.q}</h2><div id="risp" class="teo"></div>`;sotto('<button class="bott" id="contr">Mostra la risposta</button>');
   $('#contr').onclick=()=>{$('#risp').innerHTML=`<div class="chiave"><p>${s.r}</p></div>`;sotto('<p style="font-weight:600">La sapevi?</p><div class="nav"><button class="bott piano" data-j="0">No</button><button class="bott" data-j="1">Sì</button></div>');
@@ -586,7 +572,7 @@ const finale=()=>{
  const perc=G.dom?Math.round(100*G.primi/G.dom):-1,pun=G.primi*10+(G.dom-G.primi)*4;
  P.punti+=pun;if(!P.giorni.includes(giorno()))P.giorni.push(giorno());if(G.tappa)P.fatte[G.tappa]=Math.max(P.fatte[G.tappa]??-1,perc);salva();
  const pros=TAPPE.find(t=>!fatta(t)),nuovi=prima?RIT.filter((x,i)=>!prima[i]&&livello(x)):[];navigator.storage?.persist?.().catch(()=>{});
- app.innerHTML=`<div class="dentro fine">${PICCIONE()}<h2>${G.tappa?'Tappa finita':'Ripasso finito'}</h2><p>${perc<0?'Teoria letta. Le domande di questa tappa arriveranno.':perc===100?'Tutto giusto al primo colpo.':'Le domande sbagliate tornano domani nel ripasso.'}</p>
+ app.innerHTML=`<div class="dentro fine">${DEINO(perc<0?'legge':perc>=60?'festa':'dubbio')}<h2>${G.tappa?'Tappa finita':'Ripasso finito'}</h2><p>${perc<0?'Teoria letta. Le domande di questa tappa arriveranno.':perc===100?'Tutto giusto al primo colpo.':'Le domande sbagliate tornano domani nel ripasso.'}</p>
  <div class="conti">${G.dom?`<div><b>${G.primi}/${G.dom}</b>al primo colpo</div><div><b>+${pun}</b>punti</div>`:''}<div><b>${serie()}</b>${serie()===1?'giorno':'giorni di fila'}</div></div>
  ${nuovi.length?`<div class="trovati"><p class="eti">${nuovi.length===1?'Nuovo nella raccolta':`${nuovi.length} nuovi nella raccolta`}</p><div class="racc">${nuovi.slice(0,4).map(r=>`<button class="l1" data-an="${r.n}"><img data-f="${r.img}" alt=""><b><i>${r.n}</i></b></button>`).join('')}</div></div>`:''}${serveSalvare()?`<button class="ripasso avv" data-vai="tu"><span>${AS.salvato?'È passata una settimana: salva una copia dei progressi':'Metti al sicuro i progressi: salva una copia'}</span>${ICO.dx}</button>`:''}
  ${pros?`<button class="bott" data-t="${pros.id}">Prossima: ${pros.t}</button>`:''}<button class="bott piano" style="margin-top:10px" data-a="casa">Torna al percorso</button></div>`;scrollTo(0,0);G=null};
