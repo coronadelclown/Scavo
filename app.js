@@ -18,7 +18,7 @@ for(const l in LEZIONI){LEZIONI[l].sort((a,b)=>(a.liv||1)-(b.liv||1));for(const 
 /* -1 = solo teoria letta */
 const fatta=t=>P.fatte[t.id]!==undefined&&(P.fatte[t.id]>=0||!t.nd);
 const daRipassare=()=>Object.keys(P.carte).filter(i=>DOMANDE[i]&&P.carte[i].q<=giorno()).sort((a,b)=>P.carte[a].b-P.carte[b].b);
-const STRATI=['#2f6f3e','#6a6a14','#1f6650','#0f6a70','#9a3560','#1b5f86','#254f86','#1c3a5c'];
+const STRATI=['#24383a','#36401f','#22351c','#33452c','#213c44','#40402f','#17393c','#33291a'];
 /* ---------- aiuti ---------- */
 const $=s=>document.querySelector(s),app=$('#app'),sopra=$('#sopra');
 const mischia=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -46,7 +46,7 @@ occhio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 ore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 3v18M5 6h12M5 12h7M5 18h15"/></svg>',
 ramo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14L4 4M12 14l8-10M8 9l3-5"/></svg>',
 carte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>',
-play:'<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#f4c430"/><path d="M29 22l22 14-22 14z" fill="#12302c"/></svg>'};
+play:'<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#e3b341"/><path d="M29 22l22 14-22 14z" fill="#12302c"/></svg>'};
 /* ---------- figure: file normali, oppure cifrati se c'è la serratura ---------- */
 const urlFig={};
 const figura=n=>urlFig[n]??=(window.APRI_FIGURA?window.APRI_FIGURA(n):Promise.resolve(`img/${n}.webp`)).catch(e=>{delete urlFig[n];throw e});
@@ -90,7 +90,7 @@ const vesti=()=>{const r=document.documentElement;AS.tema==='auto'?delete r.data
  document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===AS.tema));
  document.querySelectorAll('[data-car]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.car===+!!AS.grazie));
  const z=$('#zoomv');if(z)z.textContent=Math.round(AS.zoom*100)+'%';
- const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).getPropertyValue(document.body.dataset.v==='percorso'?'--barra':'--barra2').trim()||'#cfe9dc';
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(document.body.dataset.v==='percorso'?'#2b3b4c':getComputedStyle(document.body).getPropertyValue('--barra2').trim())||'#e8eee2';
  try{localStorage.setItem('scavo-aspetto',JSON.stringify(AS))}catch{}};
 const temi=()=>`<div class="scelte" role="group" aria-label="Tema">${[['auto','Automatico'],['chiaro','Chiaro'],['seppia','Seppia'],['scuro','Scuro']].map(([k,t])=>`<button data-tema="${k}">${t}</button>`).join('')}</div>`;
 /* ---------- figure a tutto schermo: pizzica, trascina, doppio tocco ---------- */
@@ -475,17 +475,17 @@ const pulizia=async()=>{if(!window.FIGURE||!window.caches)return;const c=await c
 const casa=()=>{
  G=null;const pros=TAPPE.find(t=>!fatta(t)),rip=daRipassare().length,n=TAPPE.filter(fatta).length;
  const X=['0px','56px','20px','72px'];
- app.innerHTML=`<div class="cielo"><div class="dentro"><div class="barra"><span class="tit">Dinosauria</span>
+ app.innerHTML=`<div class="cielo alba">${SCENA()}<div class="dentro"><div class="barra"><span class="tit">Dinosauria</span>
  <span class="gett" title="Giorni di fila">${ICO.sole}<span>${serie()} ${serie()===1?'giorno':'giorni'}</span></span>
 </div>
- <div class="scena">${SCENA()}<div class="dice"><h1>${n?(pros?'Il fiume continua':'Sei arrivato in fondo'):'Benvenuto nel Cretaceo'}</h1><p>${n?`${n} tappe su ${TAPPE.length} · ${P.punti} punti`:'Ti fa da guida un Deinocheirus. Si parte dalle chiome e si scende fino al fondo del fiume.'}</p>
- ${pros?`<button class="bott" data-t="${pros.id}">${n?'Continua':'Comincia'}: ${pros.t}</button>`:`<button class="bott" data-a="libero">Domande a caso</button>`}</div>${VOLO()}${DEINO()}</div></div>
- <div class="acqua"><div class="dentro">${rip?`<button class="ripasso" data-a="ripasso"><span>Da ripassare oggi</span><b>${rip}</b></button>`:''}${IN_APP()||AS.noinst?'':`<div class="inst"><button data-a="${MOBILE?'installa':'mostraTu'}">${ICO.giu}<span><b>${MOBILE?'Scarica l’app sul telefono':'Mettila sul telefono'}</b><small>${MOBILE?'Icona, schermo intero, uso senza rete':'Inquadra un codice e continua da lì'}</small></span></button><button class="x" data-a="noinst" aria-label="Nascondi">${ICO.x}</button></div>`}</div>${RIVA()}</div></div>`+
- PERCORSO.map(([nome,lez],k)=>`<section class="strato" style="--s:${STRATI[k]};--p:${k?STRATI[k-1]:'var(--s0)'}">${BORDO(k)}${VITA[k]()}<div class="dentro"><h2>${nome}</h2>`+
+ <div class="dice"><h1>${n?(pros?'Il fiume continua':'Sei arrivato in fondo'):'Benvenuto nel Cretaceo'}</h1><p>${n?`${n} tappe su ${TAPPE.length} · ${P.punti} punti`:'Ti fa da guida un Deinocheirus. Si parte dalle chiome e si scende fino al fondo del fiume.'}</p></div>
+ <div class="via">${pros?`<button class="bott" data-t="${pros.id}">${n?'Continua':'Comincia'}: ${pros.t}</button>`:`<button class="bott" data-a="libero">Domande a caso</button>`}</div></div></div>
+ <div class="acqua"><div class="dentro"><p class="dida"><i>Deinocheirus mirificus</i>, Mongolia, 70 milioni di anni fa. Colori ipotetici.</p>${rip?`<button class="ripasso" data-a="ripasso"><span>Da ripassare oggi</span><b>${rip}</b></button>`:''}${IN_APP()||AS.noinst?'':`<div class="inst"><button data-a="${MOBILE?'installa':'mostraTu'}">${ICO.giu}<span><b>${MOBILE?'Scarica l’app sul telefono':'Mettila sul telefono'}</b><small>${MOBILE?'Icona, schermo intero, uso senza rete':'Inquadra un codice e continua da lì'}</small></span></button><button class="x" data-a="noinst" aria-label="Nascondi">${ICO.x}</button></div>`}</div></div>`+
+ PERCORSO.map(([nome,lez],k)=>`<section class="strato" style="--s:${STRATI[k]};--p:${k?STRATI[k-1]:'var(--s0)'}">${VITA[k]()}<div class="dentro"><h2>${nome}</h2>`+
  lez.map(([num,tit])=>{const L=LEZIONI[num],vp=P.prove['l'+num];if(!L)return `<div class="futura"><span>${num}</span>${tit}</div>`;
   const fatte=L.filter(fatta).length;let liv=0;
   return `<details class="lez" ${(ricordo?ricordo.a.includes(String(num)):pros&&pros.l===num)?'open':''} data-l="${num}"><summary><span>${num}</span><b>${tit}</b><em>${fatte}/${L.length}</em></summary><button class="leggilo" data-c="${num}">${ICO.libro}Leggi il capitolo</button><button class="leggilo" data-pr="l${num}">${ICO.penna}${vp?`Prova: ${dettoVoto(vp.v)}`:'Fai la prova'}</button><ol class="tappe">`+L.map((t,i)=>{const f=fatta(t),v=t.liv||1,cap=v!==liv?`<li class="liv">${['Essenziale','Approfondimenti','Nel dettaglio'][v-1]}</li>`:'';liv=v;return `${cap}<li><button class="tappa ${f?'fatta':''} ${t===pros?'ora':''}" style="--x:${X[i%4]}" data-t="${t.id}"><span class="nodo">${f?ICO.ok:i+1}</span><span><b>${t.t}</b><small>${f?(t.nd?P.salt[t.id]?'Superata con la prova':`Fatta: ${P.fatte[t.id]}% al primo colpo`:'Teoria letta'):`${t.c.length} ${t.c.length===1?'scheda':'schede'}${t.nd?` e ${t.nd} domande`:', domande in arrivo'}${P.fatte[t.id]===-1?' · teoria letta':''}${t.s.some(s=>s.k==='video')?' · video':''}`}</small></span></button></li>`}).join('')+'</ol></details>'}).join('')+`<button class="provone" data-pr="s${k}">${ICO.penna}<span><b>Prova della sezione</b><small>${P.prove['s'+k]?`Voto migliore: ${dettoVoto(P.prove['s'+k].v)}`:'20 domande miste, voto in trentesimi'}</small></span></button></div></section>`).join('')+
- '';
+ '';riempi();pigre();
 };
 /* ---------- gioco ---------- */
 const avvia=(tit,passi,tappa,prova)=>{while(sopra.firstChild)chiudi();if(document.body.dataset.v==='percorso')ricorda();fermaLettura();document.body.classList.remove('intero');vista('gioco');G={tit,coda:[...passi],i:0,tot:passi.length,tappa,primi:0,dom:0,visti:new Set(),err:[],prova};[...passi.flatMap(s=>s.k==='galleria'?s.o:[s.img]),...(tappa?[...schedeDi(tappa).map(c=>c.h).join('').matchAll(/data-f="([^"]+)"/g)].map(m=>m[1]):[])].slice(0,14).forEach(n=>n&&figura(n).catch(()=>{}));mostra()};
