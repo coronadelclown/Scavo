@@ -33,6 +33,10 @@ dx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" 
 giro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg>',
 lente:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>',
 uomo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>',
+voce:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>',
+pausa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>',
+vai:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+nota:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>',
 penna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>',
 segno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>',
 righe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
@@ -126,7 +130,7 @@ const visore=(n,lista)=>{
  el.muovi=passa};
 const figureVicine=b=>[...(b.closest('#libro,#passo,.foglio')||document).querySelectorAll('.foto[data-z]')].map(f=>({n:f.dataset.z,t:(f.closest('figure')?.querySelector('figcaption')?.innerHTML||'').replace('Tocca per ingrandire · ','')}));
 /* ---------- lettore del manuale ---------- */
-const LB=Object.assign({ult:null,pos:{},mass:{},segni:[]},(()=>{try{return JSON.parse(localStorage.getItem('scavo-libro')||'{}')}catch{return {}}})());
+const LB=Object.assign({ult:null,pos:{},mass:{},segni:[],note:[]},(()=>{try{return JSON.parse(localStorage.getItem('scavo-libro')||'{}')}catch{return {}}})());
 const salvaLB=()=>{try{localStorage.setItem('scavo-libro',JSON.stringify(LB))}catch{}};
 const CAP={},cap=n=>CAP[n]??=(window.APRI_CAPITOLO?window.APRI_CAPITOLO(n):fetch(`cap/${String(n).padStart(2,'0')}.html`).then(r=>{if(!r.ok)throw 0;return r.text()})).catch(e=>{delete CAP[n];throw e});
 const BLK='h1,h2,h3,p,li,tr,figure,dt';
@@ -134,7 +138,7 @@ const blocchi=r=>[...r.querySelectorAll(BLK)].filter(e=>!e.closest('.fonti,thead
 let L=null; /* capitolo aperto */
 const PAR=INDICE.reduce((a,c)=>a+c.p,0),quota=n=>LB.mass[n]||0,totale=()=>INDICE.reduce((a,c)=>a+c.p*quota(c.n),0)/PAR;
 const minuti=p=>{const m=Math.max(1,Math.round(p/200));return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`};
-const fermaLettura=()=>{if(L){misura(true);removeEventListener('scroll',L.f);L=null}};
+const fermaLettura=()=>{zitto();$('#evid')?.remove();if(L){misura(true);removeEventListener('scroll',L.f);L=null}};
 const ALTO=64;
 const misura=ora=>{if(!L||!L.b)return;const b=L.b;let a=0,z=b.length-1;while(a<z){const m=(a+z)>>1;b[m].getBoundingClientRect().bottom>ALTO+6?z=m:a=m+1}
  L.i=a;const H=document.documentElement.scrollHeight-innerHeight,fr=H>0?Math.min(1,scrollY/H):1;LB.pos[L.n]=a;LB.ult=[L.n,a];LB.mass[L.n]=Math.max(quota(L.n),fr>.985?1:Math.round(fr*1000)/1000);
@@ -150,13 +154,13 @@ const leggi_=async(n,{id,i,da}={})=>{
  if(document.body.dataset.v!=='leggi')vista('leggi');fermaLettura();G=null;const c=INDICE[n-1];
  app.innerHTML=`<div class="ltesta"><div><button class="x" data-vai="manuale" aria-label="Torna ai capitoli">${ICO.sx}</button><button class="ltit" data-a="indice"><small>${n===43?'Consultazione':`Capitolo ${n}`}</small><b id="ltit">${c.t}</b></button><button class="x" data-a="segna" aria-label="Segnalibro" aria-pressed="false">${ICO.segno}</button><button class="x" data-a="aspetto" aria-label="Aspetto del testo"><b class="aa">Aa</b></button><button class="x" data-a="indice" aria-label="Indice">${ICO.righe}</button></div></div>
  <article id="libro" class="teo libro"><p class="attesa">Apro il capitolo…</p></article>
- <div class="lpiede"><i id="lpr"></i><div><button data-c="${n-1}" ${n>1?'':'disabled'} aria-label="Capitolo precedente">${ICO.sx}</button><span id="lres" role="status"></span><button data-c="${n+1}" ${n<43?'':'disabled'} aria-label="Capitolo successivo">${ICO.dx}</button></div></div>`;
- vesti();scrollTo(0,0);const mio=L={n};
+ <div class="lpiede"><i id="lpr"></i><div><button data-c="${n-1}" ${n>1?'':'disabled'} aria-label="Capitolo precedente">${ICO.sx}</button><span id="lres" role="status"></span><button data-a="ascolta" aria-label="Ascolta">${ICO.voce}</button><button data-c="${n+1}" ${n<43?'':'disabled'} aria-label="Capitolo successivo">${ICO.dx}</button></div></div>`;
+ zitto();vesti();scrollTo(0,0);const mio=L={n};
  let h;try{h=await cap(n)}catch{if(L===mio)$('#libro').innerHTML='<p class="attesa">Non riesco ad aprire il capitolo. Controlla la connessione e riprova.</p>';return}
  if(L!==mio)return;const a=$('#libro'),pr=LEZIONI[n]&&LEZIONI[n].find(t=>!fatta(t));
  const vv=(LEZIONI[n]||[]).flatMap(t=>t.s.filter(s=>s.k==='video'));
  a.innerHTML=h+(vv.length?`<div class="lvideo"><h2>Video per questo capitolo</h2><ul class="capi vid">${vv.map(s=>`<li><button data-y="${s.id}">${ICO.play}<span><b>${s.t}</b><small>${s.chi}${s.it?' · in italiano':''}</small></span></button></li>`).join('')}</ul></div>`:'')+`<div class="lfine">${LEZIONI[n]?`<button class="bott" ${pr?`data-t="${pr.id}"`:'data-vai="percorso"'}>${pr?'Fai le domande della lezione':'Lezione già completata: torna al percorso'}</button>`:''}${n<43?`<button class="bott piano" data-c="${n+1}">Capitolo ${n+1}: ${INDICE[n].t}</button>`:''}</div>`;
- L.b=blocchi(a);L.h=[...a.querySelectorAll('h2[id],h3[id]')];L.ord=new Map(L.b.map((e,j)=>[e,j]));L.h=L.h.filter(e=>L.ord.has(e));
+ L.b=blocchi(a);L.h=[...a.querySelectorAll('h2[id],h3[id]')];L.ord=new Map(L.b.map((e,j)=>[e,j]));L.h=L.h.filter(e=>L.ord.has(e));metteNote();
  const dest=id&&a.querySelector('#'+CSS.escape(id)),b=L.b[i??(id?0:LB.pos[n]||0)];
  if(dest)portaA(dest);else if(b&&b!==L.b[0])portaA(b,i!=null&&da==='cerca');
  L.da=scrollY;let pre=scrollY,at=false;
@@ -170,7 +174,7 @@ const rimando=v=>{const m=v.match(/^l(\d+)/);if(!m)return;const n=+m[1];if(L)mis
  (L&&L.n===n?Promise.resolve(portaA(document.getElementById(v)||$('#libro h1'),true)):leggi_(n,{id:v})).then(()=>{if(!salto?.length)return;$('#torna')?.remove();document.body.insertAdjacentHTML('beforeend',`<button id="torna" data-a="torna">${ICO.sx}Torna al capitolo ${salto.at(-1)[0]}</button>`)})};
 const segnalibri=()=>LB.segni.length?`<h3>Segnalibri</h3><ul class="ind">${LB.segni.map((s,j)=>`<li><button data-s="${j}"><span>${s.c}</span>${s.t}</button><button class="x" data-ds="${j}" aria-label="Togli il segnalibro ${s.t}">${ICO.x}</button></li>`).join('')}</ul>`:'';
 const indice=()=>{const ap=L?L.n:0,q=L&&L.sez?L.sez[0]:'';
- apri(`<div class="foglio alto" role="dialog" aria-label="Indice"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Indice</h2><button class="gett" data-a="cercaLibro">${ICO.lente}Cerca</button><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div>${segnalibri()}${segnalibri()?'<h3>Capitoli</h3>':''}
+ apri(`<div class="foglio alto" role="dialog" aria-label="Indice"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Indice</h2><button class="gett" data-a="cercaLibro">${ICO.lente}Cerca</button><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div>${segnalibri()}${NOT().length?`<button class="bott piano" data-a="leNote" style="margin:8px 0 14px">${ICO.nota}Le tue note: ${NOT().length}</button>`:''}${segnalibri()?'<h3>Capitoli</h3>':''}
  ${INDICE.map(c=>`<details class="cap" ${c.n===ap?'open':''}><summary><span>${c.n}</span><b>${c.t}</b><em>${pct(c.n)}</em></summary><ul class="ind"><li><button data-c="${c.n}">Dall’inizio</button></li>${c.v.map(v=>`<li class="l${v[3]}"><button data-v="${v[0]}" ${v[0]===q&&c.n===ap?'aria-current="true"':''}>${v[1]?`<span>${v[1]}</span>`:''}${v[2]}</button></li>`).join('')}</ul></details>`).join('')}</div></div>`);
  const o=sopra.querySelector('[aria-current]')||sopra.querySelector('details[open]');o&&o.scrollIntoView({block:'center'})};
 const video=id=>{const s=TAPPE.flatMap(t=>t.s).find(x=>x.k==='video'&&x.id===id);if(!s)return;apri(`<div class="foglio" role="dialog" aria-label="Video"><div class="dentro"><div class="barra"><span style="margin-right:auto"></span><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div><div id="svid"></div></div></div>`);TIPI.video($('#svid'),s,true)};
@@ -179,6 +183,44 @@ const aspetto=()=>{apri(`<div class="foglio" role="dialog" aria-label="Aspetto d
 /* ricerca in tutto il testo: i capitoli si aprono una volta sola */
 let TESTO=null;
 const testo=avv=>TESTO??=(async()=>{const o=[];let k=0;for(const c of INDICE){if(c.n===43)continue;const d=document.createElement('template');d.innerHTML=await cap(c.n);let s=c.t;blocchi(d.content).forEach((e,i)=>{const v=e.id&&c.v.find(x=>x[0]===e.id),t=(e.tagName==='TR'?[...e.cells].map(x=>x.textContent).filter(x=>x!=='→').join(' · '):v?v[2]:e.textContent).replace(/\s+/g,' ').trim();if(v||/^H[23]$/.test(e.tagName))s=(v&&v[1]?v[1]+' ':'')+t;if(t)o.push([c.n,i,s,t,liscia(t)])});avv&&avv(++k)}return o})().catch(e=>{TESTO=null;throw e});
+/* ---------- ascolto: la voce è quella del dispositivo ---------- */
+const TTS=window.speechSynthesis,V={on:false,q:[],k:0,giro:0,libro:false,fine:null};
+const pulito=e=>{const c=e.cloneNode(true);c.querySelectorAll('.n,.nn,.cr,.num,svg,details').forEach(x=>x.remove());return ([...(e.tagName==='TR'?c.cells:[])].map(x=>x.textContent.trim()).filter(x=>x&&x!=='→').join(', ')||c.textContent).replace(/[▲●■◆†]/g,'').replace(/→/g,', ').replace(/(\d) ?Ma\b/g,'$1 milioni di anni').replace(/(\d)[–-](\d)/g,'$1 a $2').replace(/\s+/g,' ').trim()};
+/* pezzi corti: alcuni telefoni tagliano le frasi lunghe */
+const spezza=t=>{const o=[];for(const f of t.match(/[^.!?;:]+[.!?;:»]*\s*/g)||[t]){let r=f.trim();while(r.length>190){let k=r.lastIndexOf(',',190);if(k<60)k=r.lastIndexOf(' ',190);if(k<1)k=190;o.push(r.slice(0,k+1).trim());r=r.slice(k+1).trim()}if(!r)continue;if(o.length&&(o[o.length-1]+' '+r).length<90)o[o.length-1]+=' '+r;else o.push(r)}return o.filter(x=>/[\p{L}\d]/u.test(x))};
+const voceIt=()=>{const v=TTS.getVoices().filter(x=>/^it/i.test(x.lang));return v.find(x=>x.name===AS.voce)||v.find(x=>/natural|neural|google|premium|enhanced/i.test(x.name))||v.find(x=>x.localService)||v[0]};
+const via=()=>{V.giro++;if(TTS)TTS.cancel();document.querySelectorAll('.legge').forEach(x=>x.classList.remove('legge'))};
+const zitto=()=>{if(!V.q.length&&!V.on)return;V.on=false;V.q=[];via();$('#voce')?.remove();tastoVoce()};
+const tastoVoce=()=>{document.querySelectorAll('[data-a=ascolta]').forEach(b=>{b.innerHTML=V.on?ICO.pausa:ICO.voce;b.setAttribute('aria-label',V.on?'Ferma la lettura':'Ascolta');b.setAttribute('aria-pressed',V.on)});const p=$('#voce [data-vo=pausa]');if(p){p.innerHTML=V.on?ICO.pausa:ICO.vai;p.setAttribute('aria-label',V.on?'Pausa':'Riprendi')}};
+const parla=()=>{const io=++V.giro,x=V.q[V.k];document.querySelectorAll('.legge').forEach(z=>z.classList.remove('legge'));
+ if(!x){const f=V.fine;zitto();f&&f();return}
+ V.on=true;tastoVoce();x.e.classList.add('legge');const r=x.e.getBoundingClientRect();if(V.libro?(r.top<70||r.bottom>innerHeight-130):(r.top<70||r.top>innerHeight-220))scrollTo({top:scrollY+r.top-innerHeight*.28,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const u=new SpeechSynthesisUtterance(x.t),v=voceIt();u.lang='it-IT';if(v)u.voice=v;u.rate=AS.vel||1;u.onend=()=>{if(io===V.giro){V.k++;parla()}};u.onerror=e=>{if(io!==V.giro||/cancel|interrupt/.test(e.error))return;zitto();senzaVoce()};V.u=u;TTS.speak(u)};
+const senzaVoce=()=>apri(`<div class="foglio" role="dialog" aria-label="Voce non disponibile"><div class="dentro"><h2>Manca una voce italiana</h2><p>L’app usa la voce del tuo dispositivo e qui non ne trovo una italiana che funzioni.</p><p style="margin-top:10px">Su Android cerca «Sintesi vocale» nelle impostazioni del telefono e scarica i dati vocali dell’italiano. Poi riapri l’app.</p><button class="bott" data-a="chiudi">Ho capito</button></div></div>`);
+const leggiVoce=(B,libro,fine)=>{if(!TTS)return senzaVoce();const vv=TTS.getVoices();if(vv.length&&!vv.some(x=>/^it/i.test(x.lang)))return senzaVoce();via();V.q=B.flatMap(e=>spezza(pulito(e)).map(t=>({e,t})));V.k=0;V.libro=libro;V.fine=fine;if(!V.q.length)return;if(libro&&!$('#voce'))document.body.insertAdjacentHTML('beforeend',`<div id="voce" role="group" aria-label="Lettura ad alta voce"><button data-vo="prec" aria-label="Paragrafo precedente">${ICO.sx}</button><button data-vo="pausa"></button><button data-vo="succ" aria-label="Paragrafo successivo">${ICO.dx}</button><button data-vo="vel" aria-label="Velocità">${vel()}</button><button data-vo="fine" aria-label="Chiudi la lettura">${ICO.x}</button></div>`);parla()};
+const vel=()=>String(AS.vel||1).replace('.',',')+'×';
+const comandaVoce=c=>{const passa=d=>{const e=V.q[V.k]?.e;let k=V.k;if(d>0){while(k<V.q.length&&V.q[k].e===e)k++}else{while(k>0&&V.q[k-1].e===e)k--;if(k===V.k||V.k-k<1){if(k>0){const p=V.q[k-1].e;k--;while(k>0&&V.q[k-1].e===p)k--}}}V.k=Math.max(0,k);via();parla()};
+ if(c==='fine')zitto();else if(c==='pausa'){if(V.on){V.on=false;V.giro++;TTS.cancel();tastoVoce()}else parla()}else if(c==='prec')passa(-1);else if(c==='succ')passa(1);
+ else if(c==='vel'){const S=[.8,1,1.2,1.4,1.7];AS.vel=S[(S.indexOf(AS.vel||1)+1)%S.length];vesti();$('[data-vo=vel]').textContent=vel();if(V.on){via();parla()}}};
+const foglie=r=>blocchi(r).filter(e=>e.tagName!=='FIGURE'&&!e.querySelector(BLK));
+const ascoltaCarta=()=>{const t=$('#passo .teo');if(!t)return;leggiVoce(foglie(t),false,()=>{if(G&&G.coda[G.i]?.k==='teoria'&&G.coda[G.i+1]?.k==='teoria'){V.segue=true;G.i++;mostra()}})};
+/* ---------- note ed evidenziazioni ---------- */
+const NOT=()=>LB.note??=[];
+const mie=n=>NOT().filter(x=>x.c===n);
+const dentroBlocco=(e,a,z,id,nota)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),N=[];let p=0;while(w.nextNode()){const n=w.currentNode,l=n.length,s=Math.max(a,p),f=Math.min(z,p+l);if(f>s)N.push([n,s-p,f-p]);p+=l}
+ for(const [n,s,f] of N){const r=document.createRange();r.setStart(n,s);r.setEnd(n,f);const m=document.createElement('mark');m.className='seg'+(nota?' con':'');m.dataset.ev=id;r.surroundContents(m)}};
+const togliSegni=()=>document.querySelectorAll('#libro mark.seg').forEach(m=>{const p=m.parentNode;m.replaceWith(...m.childNodes);p.normalize()});
+/* se il testo del capitolo è cambiato, la nota si ritrova dalle sue parole */
+const metteNote=()=>{togliSegni();if(!L||!L.b)return;for(const x of mie(L.n)){let e=L.b[x.i],a=e?e.textContent.indexOf(x.q):-1;if(a<0){e=foglie($('#libro')).find(b=>b.textContent.includes(x.q));a=e?e.textContent.indexOf(x.q):-1}if(a<0)continue;if(e.textContent.slice(x.a,x.a+x.q.length)===x.q)a=x.a;dentroBlocco(e,a,a+x.q.length,x.id,x.t)}};
+let SCELTA=null;
+const sceltaOra=()=>{const s=getSelection(),l=$('#libro');if(!L||!L.b||!l||!s.rangeCount||s.isCollapsed||!l.contains(s.anchorNode)||!l.contains(s.focusNode))return null;const r=s.getRangeAt(0),o=[];for(const e of foglie(l)){const i=L.b.indexOf(e);if(i<0||!r.intersectsNode(e))continue;const p=document.createRange();p.selectNodeContents(e);const t=e.textContent;let a=0,z=t.length;if(e.contains(r.startContainer)){p.setEnd(r.startContainer,r.startOffset);a=p.toString().length}p.selectNodeContents(e);if(e.contains(r.endContainer)){p.setEnd(r.endContainer,r.endOffset);z=p.toString().length}while(a<z&&/\s/.test(t[a]))a++;while(z>a&&/\s/.test(t[z-1]))z--;if(z-a>1)o.push({i,a,q:t.slice(a,z)})}return o.length&&o.length<41?o:null};
+let attesaS=0;document.addEventListener('selectionchange',()=>{clearTimeout(attesaS);attesaS=setTimeout(()=>{const o=sceltaOra(),b=$('#evid');if(o){SCELTA=o;if(!b)document.body.insertAdjacentHTML('beforeend',`<div id="evid" role="group" aria-label="Testo selezionato"><button data-evi="1">${ICO.penna}Evidenzia</button><button data-evi="2">${ICO.nota}Aggiungi una nota</button></div>`)}else if(b)b.remove()},180)});
+const evidenzia=conNota=>{const o=SCELTA;if(!o||!L)return;const id0=Date.now().toString(36),c=INDICE[L.n-1];const N=o.map((x,j)=>({id:id0+(j||''),c:L.n,i:x.i,a:x.a,q:x.q,t:'',d:Date.now(),s:L.sez?(L.sez[1]?L.sez[1]+' ':'')+L.sez[2]:c.t}));NOT().push(...N);salvaLB();getSelection().removeAllRanges();$('#evid')?.remove();SCELTA=null;metteNote();if(conNota)apriNota(N[0].id)};
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const apriNota=id=>{const x=NOT().find(x=>x.id===id);if(!x)return;apri(`<div class="foglio" role="dialog" aria-label="Nota"><div class="dentro"><p class="eti">Capitolo ${x.c} · ${x.s}</p><blockquote>${esc(x.q.length>320?x.q.slice(0,320)+'…':x.q)}</blockquote><textarea id="teston" aria-label="La tua nota" placeholder="Scrivi la tua nota">${esc(x.t)}</textarea><button class="bott" data-sn="${id}">Salva</button><div class="scelte due2" style="margin-top:10px">${L?'':`<button data-vn="${id}">${ICO.libro}Apri nel manuale</button>`}<button data-tn="${id}">Togli</button></div></div></div>`);$('#teston').focus({preventScroll:true})};
+const elencoNote=()=>{const N=[...NOT()].sort((a,b)=>a.c-b.c||a.i-b.i||a.a-b.a);return N.length?`<ul class="ris">${N.map(x=>`<li><button data-vn="${x.id}"><small>${x.c} · ${x.s}</small><mark class="seg">${esc(x.q.length>170?x.q.slice(0,170)+'…':x.q)}</mark>${x.t?`<p class="tuan">${esc(x.t)}</p>`:''}</button></li>`).join('')}</ul>`:'<p>Non hai ancora note. Apri un capitolo, tieni premuto su una parola e allarga la selezione: compaiono «Evidenzia» e «Aggiungi una nota».</p>'};
+const leNote=()=>apri(`<div class="foglio alto" role="dialog" aria-label="Le tue note"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Le tue note</h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div>${NOT().length?'<button class="bott piano" data-a="copiaNote" style="margin:0 0 14px">Copia tutto il testo</button>':''}${elencoNote()}</div></div>`);
+const vaiNota=id=>{const x=NOT().find(x=>x.id===id);if(!x)return;while(sopra.firstChild)chiudi();const dopo=()=>{const m=document.querySelector(`[data-ev="${id}"]`);if(m)portaA(m,true)};L&&L.n===x.c?dopo():leggi_(x.c,{i:x.i}).then(dopo)};
 /* ---------- sessioni di ripasso ---------- */
 const viste=()=>Object.keys(P.carte).filter(i=>DOMANDE[i]);
 const sbagliata=i=>P.carte[i].k===0;
@@ -255,7 +297,9 @@ const unisci=d=>{const D=/^\d{4}-\d\d-\d\d$/;if(!d||typeof d.fatte!=='object'||!
  for(const k in d.prove||{}){const v=d.prove[k];if(/^[sl]\d+$/.test(k)&&+v?.v>=0&&D.test(v.g)&&(!P.prove[k]||+v.v>P.prove[k].v))P.prove[k]={v:Math.min(31,+v.v),g:v.g}}
  P.giorni=[...new Set([...P.giorni,...d.giorni.filter(g=>D.test(g))])].sort();P.punti=Math.max(P.punti,+d.punti||0);salva();
  const l=d.libro;if(l&&typeof l==='object'){for(const c of INDICE){const n=c.n;if(l.pos?.[n]>=0&&!(quota(n)>(+l.mass?.[n]||0)))LB.pos[n]=+l.pos[n]||0;if(l.mass?.[n]>=0)LB.mass[n]=Math.max(quota(n),Math.min(1,+l.mass[n]||0))}
- if(!LB.ult&&Array.isArray(l.ult)&&INDICE[l.ult[0]-1])LB.ult=[+l.ult[0],+l.ult[1]||0];if(Array.isArray(l.segni))for(const x of l.segni){const c=INDICE[x.c-1],v=c&&c.v.find(y=>y[0]===x.h);if(c&&!LB.segni.some(y=>y.c===x.c&&y.h===(v?v[0]:'')))LB.segni.push({c:+x.c,h:v?v[0]:'',i:+x.i||0,t:v?v[2]:c.t})}salvaLB()}};
+ if(!LB.ult&&Array.isArray(l.ult)&&INDICE[l.ult[0]-1])LB.ult=[+l.ult[0],+l.ult[1]||0];if(Array.isArray(l.segni))for(const x of l.segni){const c=INDICE[x.c-1],v=c&&c.v.find(y=>y[0]===x.h);if(c&&!LB.segni.some(y=>y.c===x.c&&y.h===(v?v[0]:'')))LB.segni.push({c:+x.c,h:v?v[0]:'',i:+x.i||0,t:v?v[2]:c.t})}
+ if(Array.isArray(l.note))for(const x of l.note){if(!/^[a-z0-9]+$/.test(x.id)||!INDICE[x.c-1]||typeof x.q!=='string'||!x.q)continue;const n={id:x.id,c:+x.c,i:+x.i||0,a:+x.a||0,q:x.q.slice(0,4000),t:String(x.t||'').slice(0,8000),d:+x.d||0,s:esc(String(x.s||'')).slice(0,200)},m=NOT().findIndex(y=>y.id===n.id);if(m<0)NOT().push(n);else if(n.d>NOT()[m].d)NOT()[m]=n}
+ salvaLB()}};
 const accolto=()=>{ricordo=null;apri(`<div class="foglio" role="dialog" aria-label="Progressi caricati"><div class="dentro"><h2>Progressi uniti</h2><p>Ora hai ${TAPPE.filter(fatta).length} tappe fatte e ${viste().length} domande viste.</p><button class="bott" data-vai="percorso">Vai al percorso</button></div></div>`)};
 /* ---------- pagine della barra ---------- */
 const testata=(t,d='')=>`<header class="pagt"><div class="dentro"><h1>${t}</h1>${d}</div></header>`;
@@ -263,7 +307,7 @@ const VISTE={
  percorso(){casa()},
  manuale(){const u=LB.ult,c=u&&INDICE[u[0]-1];let k=0;
   app.innerHTML=testata('Il manuale',`<p>${INDICE.length} capitoli, 808 figure. Letto finora: ${Math.round(totale()*100)}%</p>`)+`<div class="dentro pag">${c?`<button class="riprendi" data-riprendi="1"><small>Riprendi da qui</small><b>${c.n}. ${c.t}</b><i><u style="width:${quota(c.n)*100}%"></u></i></button>`:`<button class="bott" data-c="1">Comincia dal capitolo 1</button>`}
-  <div class="scelte due2"><button data-a="cercaLibro">${ICO.lente}Cerca nel testo</button><button data-a="indice">${ICO.righe}Indice e segnalibri</button><button data-a="tuttiVideo">${ICO.film}Tutti i video</button></div>
+  <div class="scelte due2"><button data-a="cercaLibro">${ICO.lente}Cerca nel testo</button><button data-a="indice">${ICO.righe}Indice e segnalibri</button><button data-a="tuttiVideo">${ICO.film}Tutti i video</button><button data-a="leNote">${ICO.nota}Le tue note${NOT().length?`: ${NOT().length}`:''}</button></div>
   ${[...PERCORSO.map(([n,l])=>[n,l.map(x=>x[0])]),['Consultazione',[43]]].map(([nome,ll])=>`<h2>${nome}</h2><ul class="capi">${ll.map(n=>{const c=INDICE[n-1];return `<li><button data-c="${n}"><span>${n}</span><span><b>${c.t}</b><small>${minuti(c.p)}${quota(n)>=1?' · letto':quota(n)>.01?` · ${Math.round(quota(n)*100)}%`:''}</small></span><i><u style="width:${quota(n)*100}%"></u></i></button></li>`}).join('')}</ul>`).join('')}</div>`},
  ripasso(){const V=viste(),r=daRipassare().length,n=V.length,ko=V.filter(sbagliata),im=V.filter(conFigura),B=bilancio(),dom=V.filter(i=>P.carte[i].q>giorno()).map(i=>P.carte[i].q).sort()[0];
   const deb=Object.values(B).filter(b=>b.v>4&&b.e/b.v>.15).sort((a,b)=>b.e/b.v-a.e/a.v).slice(0,4);
@@ -331,11 +375,12 @@ const schedeDi=id=>TAPPE.find(t=>t.id===id).c;
 const passiDi=t=>[...t.c.map((c,i)=>({k:'teoria',c,i,n:t.c.length})),...t.s.filter(s=>s.k==='video'),...(t.nd?[{k:'soglia',n:t.nd}]:[]),...t.s.filter(s=>s.k!=='video')];
 const foto=(s,tap)=>s.img?`<figure><${tap?'div':'button'} class="foto" ${tap?'id="tocca"':`data-z="${s.img}" aria-label="Ingrandisci la figura"`}><img data-f="${s.img}" alt="${tap?'Figura da toccare':(s.t||'Figura della domanda')}"></${tap?'div':'button'}>${s.cr?`<figcaption>${tap?'':'Tocca per ingrandire · '}${s.cr}</figcaption>`:''}</figure>`:'';
 const mostra=()=>{
- const s=G.coda[G.i];if(!s)return finale();
+ const s=G.coda[G.i],seguita=V.on||V.segue;V.segue=false;zitto();if(!s)return finale();
  G.fatto=false;G.ris=null;
- app.innerHTML=`<div class="gioco"><div class="testa"><div class="dentro"><button class="x" data-a="casa" aria-label="Esci dalla tappa">${ICO.x}</button><div class="prog" role="progressbar" aria-label="Avanzamento" aria-valuenow="${G.i}" aria-valuemax="${G.coda.length}"><i style="width:${100*G.i/G.coda.length}%"></i></div>${s.k==='teoria'&&G.coda.some(x=>x.k==='soglia')?'<button class="salta" data-a="salta">Alle domande</button>':G.tappa&&!['teoria','video','soglia'].includes(s.k)?`<button class="x" data-a="rivedi" aria-label="Rivedi la teoria">${ICO.libro}</button>`:''}</div></div>
+ app.innerHTML=`<div class="gioco"><div class="testa"><div class="dentro"><button class="x" data-a="casa" aria-label="Esci dalla tappa">${ICO.x}</button><div class="prog" role="progressbar" aria-label="Avanzamento" aria-valuenow="${G.i}" aria-valuemax="${G.coda.length}"><i style="width:${100*G.i/G.coda.length}%"></i></div>${s.k==='teoria'?`<button class="x" data-a="ascolta" aria-label="Ascolta">${ICO.voce}</button>`:''}${s.k==='teoria'&&G.coda.some(x=>x.k==='soglia')?'<button class="salta" data-a="salta">Alle domande</button>':G.tappa&&!['teoria','video','soglia'].includes(s.k)?`<button class="x" data-a="rivedi" aria-label="Rivedi la teoria">${ICO.libro}</button>`:''}</div></div>
  <div class="dentro passo" id="passo"></div><div class="esito" id="esito"><div class="dentro"></div></div></div>`;
  scrollTo(0,0);TIPI[s.k]($('#passo'),s);
+ if(seguita&&s.k==='teoria')ascoltaCarta();
  const h=$('#passo h2');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}
 };
 const sotto=h=>$('#esito .dentro').innerHTML=h;
@@ -422,6 +467,8 @@ const AZ={
  tuttiVideo(){apri(`<div class="foglio alto" role="dialog" aria-label="Tutti i video"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Tutti i video</h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div><ul class="capi vid">${TAPPE.flatMap(t=>t.s.filter(s=>s.k==='video').map(s=>`<li><button data-y="${s.id}">${ICO.play}<span><b>${s.t}</b><small>Lezione ${t.l} · ${s.chi}${s.it?' · in italiano':''}</small></span></button></li>`)).join('')}</ul></div></div>`)},
  cercaLibro(){while(sopra.firstChild)chiudi();DOVE='testo';vai('cerca');$('#cerca').focus()},
  async scarica(b){b.disabled=true;try{navigator.storage?.persist&&await navigator.storage.persist();const c=await caches.open('scavo'),m=await mancanti(),t=m.length;let f=0,ko=0;await Promise.all([1,2,3,4,5,6].map(async()=>{while(m.length){const u=m.pop();try{const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}catch{ko++}f++;b.textContent=`Scarico: ${Math.round(100*f/t)}%`}}));if(ko)throw ko}catch{b.disabled=false;b.textContent='Interrotto. Riprendi';return}statoScarico()},
+ ascolta(){if(V.on)return comandaVoce(V.libro?'pausa':'fine');if(L){if(V.q.length)return comandaVoce('pausa');const f=foglie($('#libro')),da=L.b[L.i];let k=f.findIndex(e=>e===da||!!(da&&(da.compareDocumentPosition(e)&4)));const n=L.n;leggiVoce(f.slice(Math.max(0,k)),true,null)}else ascoltaCarta()},
+ leNote,async copiaNote(b){const t=[...NOT()].sort((a,b)=>a.c-b.c||a.i-b.i).map(x=>`${x.c} · ${x.s}\n«${x.q}»${x.t?'\n'+x.t:''}`).join('\n\n');try{await navigator.clipboard.writeText(t);b.textContent='Copiato'}catch{b.textContent='Il browser non lo permette'}},
  soloErrori(){sessione('Solo gli errori',viste().filter(sbagliata))},soloFigure(){sessione('Solo figure',viste().filter(conFigura))},
  figureTutte(){avvia('Figure a caso',mischia(Object.keys(DOMANDE).filter(conFigura)).slice(0,LUNGO()).map(i=>DOMANDE[i]))},
  salvaFile(){const u=URL.createObjectURL(new Blob([CUSTODIA()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`Dinosauria_progressi_${giorno()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);AS.salvato=giorno();vesti();const e=$('#ultima');if(e)e.textContent='Copia salvata tra i download di questo dispositivo.'},
@@ -437,11 +484,17 @@ const AZ={
 };
 document.addEventListener('click',e=>{
  if(e.target===sopra){chiudi();return}
- const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
+ const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg],[data-vo],[data-evi],[data-ev],[data-sn],[data-tn],[data-vn]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
  if(d.a!=='torna'&&!d.v&&(d.vai||d.c||d.t||d.r)){salto=null;$('#torna')?.remove()}
  if(d.a)AZ[d.a](b);else if(d.g)parola(d.g);else if(d.n)nota(d.n);else if(d.z)visore(d.z,figureVicine(b));
  else if(d.y)video(d.y);
  else if(d.vai){while(sopra.firstChild)chiudi();vai(d.vai)}
+ else if(d.vo)comandaVoce(d.vo);
+ else if(d.evi)evidenzia(d.evi==='2');
+ else if(d.ev){if(getSelection().isCollapsed)apriNota(d.ev)}
+ else if(d.sn){const x=NOT().find(x=>x.id===d.sn);x.t=$('#teston').value.trim();x.d=Date.now();salvaLB();chiudi();metteNote()}
+ else if(d.tn){LB.note=NOT().filter(x=>x.id!==d.tn);salvaLB();chiudi();metteNote()}
+ else if(d.vn)vaiNota(d.vn);
  else if(d.pr)apriProva(d.pr);
  else if(d.via){const p=PROVE(d.via);avvia('Prova',pesca(p.lez,p.n),null,{k:d.via,p})}
  else if(d.salta){for(const l of PROVE(d.salta).lez)for(const t of LEZIONI[l])if(!fatta(t)){P.fatte[t.id]=t.nd?0:-1;P.salt[t.id]=1}salva();vai('percorso')}
@@ -475,7 +528,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sopra.firstChild){c
  else if(e.key==='Enter'&&!e.target.closest('button,a,summary')){const b=document.querySelector('#esito .bott:not(:disabled)');if(b){e.preventDefault();b.click()}}});
 casa();vista('percorso');vesti();
 {const q=new URLSearchParams(location.search).get('apri');if(q){history.replaceState(null,'',location.pathname);if(q==='leggi')LB.ult?leggi_(LB.ult[0]):vai('manuale');else if(VISTE[q])vai(q);sorveglia()}}
-addEventListener('pagehide',()=>misura(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)misura(true)});
+addEventListener('pagehide',()=>{misura(true);if(TTS)TTS.cancel()});if(TTS)TTS.getVoices();document.addEventListener('visibilitychange',()=>{if(document.hidden)misura(true)});
 setTimeout(()=>pulizia().catch(()=>{}),4000);
 if('serviceWorker'in navigator&&VIDEO_INTERNO&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

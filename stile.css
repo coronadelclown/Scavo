@@ -224,3 +224,13 @@ button,summary,.barra{user-select:none;-webkit-user-select:none}
 .trovati{margin:0 0 22px}.foglio .ind li>button:first-child{padding-left:8px}
 .figli{margin-left:8px}.figli>.ramo{padding-left:11px}.figli>.ramo::before{width:11px}.info{padding-left:8px}.gen2 button{max-width:100%}
 .gall .o{position:relative;padding-bottom:28px}.gall small{position:absolute;inset:auto 0 5px;text-align:center}
+
+/* Ascolto e note */
+.legge{background:light-dark(#fff0c2,#4b3d17);border-radius:6px;box-shadow:0 0 0 5px light-dark(#fff0c2,#4b3d17)}.chiave .legge{background:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#voce,#evid{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));display:flex;align-items:center;background:var(--ink);color:var(--bg);border-radius:28px;padding:4px 8px;box-shadow:0 4px 18px #0005}
+#voce button{width:52px;height:50px;display:grid;place-items:center;font:700 17px Titoli}#voce svg{width:23px}#evid button{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 12px;font-weight:700;font-size:16px;white-space:nowrap}#evid svg{width:21px}
+body:has(#voce) #torna{bottom:calc(126px + env(safe-area-inset-bottom))}body:has(#evid) #voce{display:none}
+mark.seg{background:light-dark(#ffe48f,#6b551a);cursor:pointer;padding:1px 0}mark.seg.con{border-bottom:3px solid var(--terra)}
+blockquote{margin:6px 0 14px;padding:0 0 0 14px;border-left:4px solid #e2b53a;font-size:17px;line-height:1.5}
+#teston{width:100%;min-height:120px;font:17px/1.5 Testo;border-radius:12px;padding:12px;background:var(--piano);color:var(--ink);border:1px solid var(--linea)}
+.tuan{margin-top:6px;font-weight:600;white-space:pre-wrap}.x[data-a=ascolta][aria-pressed=true]{background:var(--piano);color:light-dark(#b4532a,#ff9d6e)}.pag .bott svg,.foglio .bott svg{width:22px;vertical-align:-4px;margin-right:10px}
