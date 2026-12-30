@@ -34,7 +34,7 @@ a{color:inherit}
 .scena>.deino{width:min(330px,88%);justify-self:end;margin:26px 0 8px}
 .deino .unghie{fill:light-dark(#12302c,#d8cba6)}.deino{display:block;height:auto}
 .acqua{background:linear-gradient(var(--acq),light-dark(#1f7478,#0a3b43))}.riva{display:block;width:100%;height:150px;margin-top:-8px}
-@media(min-width:700px){.car{display:none}.scena{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end;gap:20px}.dice{padding-bottom:190px}.volo{width:104px;right:3%;bottom:330px}.scena>.deino{width:100%;margin-bottom:20px}.palude{height:400px}.cielo .dentro{max-width:900px}}
+@media(min-width:700px){.car{display:none}.scena{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end;gap:20px}.dice{padding-bottom:190px}.volo{width:92px;right:25%;bottom:352px}.scena>.deino{width:100%;margin-bottom:20px}.palude{height:400px}.cielo .dentro{max-width:900px}}
 .ripasso{background:var(--bg);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;margin-bottom:22px;font-weight:600}
 .ripasso b{font:800 26px/1 Titoli}
 /* Strati */
