@@ -88,15 +88,15 @@ const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-labe
 nav.innerHTML=[['percorso','Percorso',ICO.osso],['manuale','Manuale',ICO.libro],['ripasso','Ripasso',ICO.giro],['cerca','Esplora',ICO.lente],['tu','Tu',ICO.uomo]].map(([v,t,i])=>`<button data-vai="${v}">${i}<span>${t}</span></button>`).join('');
 app.after(nav);
 let ricordo=null;
-const vista=v=>{document.body.dataset.v=v;nav.querySelectorAll('button').forEach(b=>b.dataset.vai===(['tempo','albero','raccolta'].includes(v)?'cerca':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+const vista=v=>{document.body.dataset.v=v;nav.querySelectorAll('button').forEach(b=>b.dataset.vai===(['tempo','albero','raccolta','enc'].includes(v)?'cerca':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const r=daRipassare().length,b=nav.querySelector('[data-vai=ripasso]');r?b.dataset.num=r>99?'99+':r:delete b.dataset.num};
-const vai=v=>{if(document.body.dataset.v==='percorso')ricorda();G=null;fermaLettura();VISTE[v]();vista(v);if(v==='percorso'&&ricordo)scrollTo(0,ricordo.y);else scrollTo(0,0)};
+const vai=v=>{RE=null;if(document.body.dataset.v==='percorso')ricorda();G=null;fermaLettura();VISTE[v]();vista(v);if(v==='percorso'&&ricordo)scrollTo(0,ricordo.y);else scrollTo(0,0)};
 const ricorda=()=>{ricordo={y:scrollY,a:[...document.querySelectorAll('.lez[open]')].map(d=>d.dataset.l)}};
 /* Una sola voce di cronologia fa da cuscinetto: «indietro» chiude quello che è aperto, non l'app */
 let guardia=false,ignora=false;history.scrollRestoration='manual';
 const profondo=()=>sopra.firstChild||document.body.dataset.v!=='percorso';
 const sorveglia=()=>{if(profondo()&&!guardia){history.pushState({g:1},'');guardia=true}else if(!profondo()&&guardia){guardia=false;ignora=true;history.back()}};
-addEventListener('popstate',()=>{if(ignora){ignora=false;return}guardia=false;if(sopra.firstChild)chiudi();else if(document.body.dataset.v==='leggi')vai('manuale');else if(['tempo','albero','raccolta'].includes(document.body.dataset.v))vai('cerca');else vai('percorso');sorveglia()});
+addEventListener('popstate',()=>{if(ignora){ignora=false;return}guardia=false;if(sopra.firstChild)chiudi();else if(document.body.dataset.v==='leggi')RE?tornaE():vai('manuale');else if(document.body.dataset.v==='enc')indietroE();else if(['tempo','albero','raccolta'].includes(document.body.dataset.v))vai('cerca');else vai('percorso');sorveglia()});
 /* ---------- aspetto ---------- */
 const AS=Object.assign({tema:'auto',zoom:1,grazie:0},(()=>{try{return JSON.parse(localStorage.getItem('scavo-aspetto')||'{}')}catch{return {}}})());
 const vesti=()=>{const r=document.documentElement;AS.tema==='auto'?delete r.dataset.theme:r.dataset.theme={chiaro:'light',scuro:'dark',seppia:'seppia'}[AS.tema];
@@ -150,9 +150,10 @@ const misura=ora=>{if(!L||!L.b)return;const b=L.b;let a=0,z=b.length-1;while(a<z
 const segnoQui=()=>L&&LB.segni.find(s=>s.c===L.n&&s.h===(L.sez?L.sez[0]:''));
 const portaA=(e,lampo)=>{const m=()=>scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-ALTO-4));m();requestAnimationFrame(m);if(lampo){e.classList.add('lampo');setTimeout(()=>e.classList.remove('lampo'),2600)}};
 const leggi_=async(n,{id,i,da}={})=>{
+ if(document.body.dataset.v==='enc'){lasciaE();RE={y:scrollY}}else if(document.body.dataset.v!=='leggi')RE=null;
  if(document.body.dataset.v==='percorso')ricorda();
  if(document.body.dataset.v!=='leggi')vista('leggi');fermaLettura();G=null;const c=INDICE[n-1];
- app.innerHTML=`<div class="ltesta"><div><button class="x" data-vai="manuale" aria-label="Torna ai capitoli">${ICO.sx}</button><button class="ltit" data-a="indice"><small>${n===43?'Consultazione':`Capitolo ${n}`}</small><b id="ltit">${c.t}</b></button><button class="x" data-a="segna" aria-label="Segnalibro" aria-pressed="false">${ICO.segno}</button><button class="x" data-a="aspetto" aria-label="Aspetto del testo"><b class="aa">Aa</b></button><button class="x" data-a="indice" aria-label="Indice">${ICO.righe}</button></div></div>
+ app.innerHTML=`<div class="ltesta"><div><button class="x" ${RE?'data-a="tornaE" aria-label="Torna all’enciclopedia"':'data-vai="manuale" aria-label="Torna ai capitoli"'}>${ICO.sx}</button><button class="ltit" data-a="indice"><small>${n===43?'Consultazione':`Capitolo ${n}`}</small><b id="ltit">${c.t}</b></button><button class="x" data-a="segna" aria-label="Segnalibro" aria-pressed="false">${ICO.segno}</button><button class="x" data-a="aspetto" aria-label="Aspetto del testo"><b class="aa">Aa</b></button><button class="x" data-a="indice" aria-label="Indice">${ICO.righe}</button></div></div>
  <article id="libro" class="teo libro"><p class="attesa">Apro il capitolo…</p></article>
  <div class="lpiede"><i id="lpr"></i><div><button data-c="${n-1}" ${n>1?'':'disabled'} aria-label="Capitolo precedente">${ICO.sx}</button><span id="lres" role="status"></span><button data-a="ascolta" aria-label="Ascolta">${ICO.voce}</button><button data-c="${n+1}" ${n<43?'':'disabled'} aria-label="Capitolo successivo">${ICO.dx}</button></div></div>`;
  zitto();vesti();scrollTo(0,0);const mio=L={n};
@@ -261,7 +262,7 @@ const livello=r=>!r.tp.some(id=>P.fatte[id]!==undefined)?0:suDi(r).length&&saput
 const inBreve=n=>{const a=ATLANTE.find(a=>a[0].split(' ')[0]===n);return a?`<p>${a[1].split(' · ')[0]}</p><p><b>${a[2]} ${a[3]}</b> · ${a[4]} · ${a[5]}<br>${a[7]}</p>`:''};
 const scheda=n=>{const r=RIT.find(x=>x.n===n),l=livello(r),c=r.h?{h:`<figure><button class="foto" data-z="${r.img}" aria-label="Ingrandisci"><img data-f="${r.img}" alt="${n}"></button><figcaption><span class="cr">${r.cr}</span></figcaption></figure>${inBreve(n)}${r.h}`}:LEZIONI[41].flatMap(t=>t.c).find(c=>c.t.replace(/<[^>]+>/g,'')===n),s=sapute(r),q=suDi(r).length;
  if(!l){const t=TAPPE.find(t=>r.tp.includes(t.id));return apri(`<div class="foglio" role="dialog" aria-label="Animale da trovare"><div class="dentro"><h2>Ancora da trovare</h2><p>Questo animale è sepolto nella lezione ${t.l}, nella tappa «${t.t}».</p><button class="bott" data-t="${t.id}">Vai alla tappa</button><button class="bott piano" style="margin-top:10px" data-a="chiudi">Chiudi</button></div></div>`)}
- apri(`<div class="foglio alto" role="dialog" aria-label="${n}"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto"><i>${n}</i></h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div><p class="eti">${l===2?'Conosciuto':q?`Incontrato · ${s} di ${Math.min(3,q)} risposte giuste per conoscerlo`:'Incontrato'}</p><div class="teo">${c.h}</div>${q?`<button class="bott" data-su="${n}">${Math.min(LUNGO(),q)===1?'Una domanda':Math.min(LUNGO(),q)+' domande'} su di lui</button>`:''}<h3>Dove se ne parla</h3><ul class="ind">${r.tp.slice(0,12).map(id=>{const t=TAPPE.find(t=>t.id===id);return `<li><button data-t="${id}"><span>${t.l}</span>${t.t}</button></li>`}).join('')}</ul></div></div>`)};
+ apri(`<div class="foglio alto" role="dialog" aria-label="${n}"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto"><i>${n}</i></h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div><p class="eti">${l===2?'Conosciuto':q?`Incontrato · ${s} di ${Math.min(3,q)} risposte giuste per conoscerlo`:'Incontrato'}</p><div class="teo">${c.h}</div>${q?`<button class="bott" data-su="${n}">${Math.min(LUNGO(),q)===1?'Una domanda':Math.min(LUNGO(),q)+' domande'} su di lui</button>`:''}<h3>Dove se ne parla</h3><ul class="ind">${r.tp.slice(0,12).map(id=>{const t=TAPPE.find(t=>t.id===id);return `<li><button data-t="${id}"><span>${t.l}</span>${t.t}</button></li>`}).join('')}</ul><button class="bott piano" data-es="${n}">Tutto su ${n}</button></div></div>`)};
 /* ---------- tempo ---------- */
 const PER={tri:'Triassico',giu:'Giurassico',cre:'Cretaceo'};
 const nPiano=x=>PIANI.findIndex(p=>p[0]===x);
@@ -281,12 +282,12 @@ const tempo=()=>{const N=PIANI.map((_,k)=>nelPiano(k).length),mx=Math.max(1,...N
  $('#gruppo').onchange=e=>{GRT=e.target.value;const y=scrollY;tempo();scrollTo(0,y)};
  document.querySelectorAll('.piano[data-pi]').forEach(d=>d.ontoggle=()=>{const c=d.querySelector('.chi');if(!d.open||c.innerHTML)return;const G2={};nelPiano(+d.dataset.pi).forEach(i=>(G2[ATLANTE[i][7]]??=[]).push(i));c.innerHTML=Object.entries(G2).map(([g,l])=>`<p><b>${g}</b>${generi(l)}</p>`).join('')||'<p>Nessun genere dell’atlante.</p>'})};
 const generi=l=>`<span class="gen2">${l.map(i=>`<button data-ge="${i}"><i>${ATLANTE[i][0].split(' ')[0]}</i></button>`).join('')}</span>`;
-const genere=i=>{const a=ATLANTE[i],n=a[0].split(' ')[0],r=RIT.find(x=>x.n===n);apri(`<div class="foglio" role="dialog" aria-label="${n}"><div class="dentro"><h2><i>${a[0]}</i></h2><p>${a[1]}</p><dl><dt>Quando</dt><dd>${a[2]} ${a[3]}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd><dt>Gruppo</dt><dd>${a[7]}</dd></dl>${r&&livello(r)?`<button class="bott" data-an="${n}">Apri la sua scheda</button>`:''}<button class="bott piano" style="margin-top:10px" data-cg="${n}">Cerca ${n} nel manuale</button></div></div>`)};
+const genere=i=>{const a=ATLANTE[i],n=a[0].split(' ')[0],r=RIT.find(x=>x.n===n);apri(`<div class="foglio" role="dialog" aria-label="${n}"><div class="dentro"><h2><i>${a[0]}</i></h2><p>${a[1]}</p><dl><dt>Quando</dt><dd>${a[2]} ${a[3]}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd><dt>Gruppo</dt><dd>${a[7]}</dd></dl>${r&&livello(r)?`<button class="bott" data-an="${n}">Apri la sua scheda</button>`:''}<button class="bott piano" style="margin-top:10px" data-es="${n}">Tutto su ${n}</button></div></div>`)};
 /* ---------- albero ---------- */
 const INDIETRO=`<button class="x torna" data-vai="cerca" aria-label="Torna a Esplora">${ICO.sx}</button><h1>`;
 const conta=n=>ATLANTE.reduce((s,a)=>s+n[2].includes(a[7]),0)+n[3].reduce((s,x)=>s+conta(x),0);
 const arco=n=>{const g=[];(function f(x){g.push(...x[2]);x[3].forEach(f)})(n);let a=99,z=-1;ATLANTE.forEach((x,i)=>{if(DATE[i]&&g.includes(x[7])){a=Math.min(a,DATE[i][0]);z=Math.max(z,DATE[i][1])}});return z<0?'':a===z?PIANI[a][0]:`${PIANI[a][0]}–${PIANI[z][0]}`};
-const ramo=(n,liv)=>`<details class="ramo" ${liv<2?'open':''}><summary><b>${n[0]}</b><em>${n[0]==='Uccelli'?'vivi':conta(n)}</em></summary><div class="info"><p>${n[1]}</p><p class="quando">${arco(n)}</p><p>${n[4].map(x=>`<button class="vaipar" data-par="${x}">${ICO.libro}${x}</button>`).join('')}</p>${n[2].map(g=>`<details class="gg"><summary>${n[2].length>1||g!==n[0]?g:'I generi'}<em>${ATLANTE.filter(a=>a[7]===g).length}</em></summary>${generi(ATLANTE.map((a,i)=>i).filter(i=>ATLANTE[i][7]===g))}</details>`).join('')}</div>${n[3].length?`<div class="figli">${n[3].map(x=>ramo(x,liv+1)).join('')}</div>`:''}</details>`;
+const ramo=(n,liv)=>`<details class="ramo" ${liv<2?'open':''}><summary><b>${n[0]}</b><em>${n[0]==='Uccelli'?'vivi':conta(n)}</em></summary><div class="info"><p>${n[1]}</p><p class="quando">${arco(n)}</p><p><button class="vaipar" data-eg="${n[0]}">${ICO.lente}Enciclopedia</button>${n[4].map(x=>`<button class="vaipar" data-par="${x}">${ICO.libro}${x}</button>`).join('')}</p>${n[2].map(g=>`<details class="gg"><summary>${n[2].length>1||g!==n[0]?g:'I generi'}<em>${ATLANTE.filter(a=>a[7]===g).length}</em></summary>${generi(ATLANTE.map((a,i)=>i).filter(i=>ATLANTE[i][7]===g))}</details>`).join('')}</div>${n[3].length?`<div class="figli">${n[3].map(x=>ramo(x,liv+1)).join('')}</div>`:''}</details>`;
 const paragrafo=x=>{const n=+x.split('.')[0],v=INDICE[n-1].v.find(y=>y[1]===x);while(sopra.firstChild)chiudi();leggi_(n,v?{id:v[0]}:{i:0})};
 /* ---------- salvataggio ---------- */
 const CUSTODIA=()=>JSON.stringify({app:'dinosauria',data:giorno(),...P,libro:LB});
@@ -306,6 +307,63 @@ const unisci=d=>{const D=/^\d{4}-\d\d-\d\d$/;if(!d||typeof d.fatte!=='object'||!
  if(Array.isArray(l.note))for(const x of l.note){if(!/^[a-z0-9]+$/.test(x.id)||!INDICE[x.c-1]||typeof x.q!=='string'||!x.q)continue;const n={id:x.id,c:+x.c,i:+x.i||0,a:+x.a||0,q:x.q.slice(0,4000),t:String(x.t||'').slice(0,8000),d:+x.d||0,s:esc(String(x.s||'')).slice(0,200)},m=NOT().findIndex(y=>y.id===n.id);if(m<0)NOT().push(n);else if(n.d>NOT()[m].d)NOT()[m]=n}
  salvaLB()}};
 const accolto=()=>{ricordo=null;apri(`<div class="foglio" role="dialog" aria-label="Progressi caricati"><div class="dentro"><h2>Progressi uniti</h2><p>Ora hai ${TAPPE.filter(fatta).length} tappe fatte e ${viste().length} domande viste.</p><button class="bott" data-vai="percorso">Vai al percorso</button></div></div>`)};
+/* ---------- enciclopedia: gruppi e generi con i passaggi del manuale ---------- */
+let LE=new Set(),ENC=null,EN=[],EQ='',RE=null;
+const enc=()=>ENC??=cap(44).then(t=>JSON.parse(t)).catch(e=>{ENC=null;throw e});
+const CERTO={f:'Ben documentato',p:'Probabile',i:'Incerto'};
+const apriE=(t,n)=>{while(sopra.firstChild)chiudi();const v=document.body.dataset.v;if(v==='enc')lasciaE();EN.push({t,n,da:v==='leggi'?'cerca':v,y:scrollY});vai('enc')};
+const indietroE=()=>{const e=EN.pop();if(!e)return vai('cerca');vai(e.da);const y=e.y;if(e.da==='enc')POI=y;else scrollTo(0,y)};
+let POI=0;
+const passo_=(D,j,g)=>{const [c,i,s,t,,f]=D.p[j];return `<li><button data-r="${c},${i}">${f?`<img data-f="${f}" class="pigra" alt="">`:''}<span><small>${s?`${s} ${INDICE[c-1].v.find(v=>v[1]===s)?.[2]||''}`:`${c} ${INDICE[c-1].t}`}</small>${esc(t)}</span></button></li>`};
+const perArg=(D,l,id)=>{const o=D.arg.map(()=>[]);l.forEach(j=>o[D.p[j][4]].push(j));return o.map((q,k)=>q.length?`<details class="cap arg" data-arg="${id}:${k}"><summary><b>${D.arg[k]}</b><em>${q.length}</em></summary><ul class="ris pas"></ul></details>`:'').join('')};
+let ELL={};
+const riempiE=(D,d,tutti)=>{const [id,k]=d.dataset.arg.split(':'),q=ELL[id].filter(j=>D.p[j][4]===+k),u=d.querySelector('.pas'),n=tutti||q.length<9?q.length:6;u.innerHTML=q.slice(0,n).map(j=>passo_(D,j)).join('');d.querySelector('.bott')?.remove();if(n<q.length)u.insertAdjacentHTML('afterend',`<button class="bott piano" data-tutti="1">Mostra tutti: ${q.length}</button>`);pigre()};
+const attivaArg=D=>document.querySelectorAll('[data-arg]').forEach(d=>{d.ontoggle=()=>{if(d.open&&!d.querySelector('.pas').innerHTML)riempiE(D,d)}});
+const chipE=l=>`<span class="gen2">${l.map(g=>`<button data-es="${g}"><i>${g}</i></button>`).join('')}</span>`;
+const chipG=l=>`<span class="gen2 gru">${l.map(g=>`<button data-eg="${g}">${g}</button>`).join('')}</span>`;
+const nomeA=i=>ATLANTE[i][0].split(' ')[0];
+const facce=l=>{const q=l.map(g=>RIT.find(r=>r.n===g)).filter(Boolean);q.sort((a,b)=>!!a.lib-!!b.lib);return q.length?`<div class="facce">${q.slice(0,12).map(r=>`<button data-es="${r.n}"><img data-f="${r.img}" class="pigra" alt=""><i>${r.n}</i></button>`).join('')}</div>`:''};
+const TORNA_E=`<button class="x torna" data-a="indE" aria-label="Indietro">${ICO.sx}</button><h1>`;
+const pagGruppo=(D,n)=>{const g=D.g[n],nd=(function f(x){return x[0]===n?x:x[3].map(f).find(Boolean)})(ALBERO),ix=ATLANTE.map((a,i)=>i).filter(i=>g.g.includes(ATLANTE[i][7])),miei=[...ix.map(nomeA),...(g.alt||[])];
+ let ritr=miei;if(!RIT.some(r=>miei.includes(r.n))&&nd){const tt=[];(function f(x){tt.push(...x[2]);x[3].forEach(f)})(nd);ritr=ATLANTE.filter(a=>tt.includes(a[7])).map(a=>a[0].split(' ')[0])}
+ ELL={a:g.a,b:g.b};const par=x=>`<button class="vaipar" data-par="${x}">${ICO.libro}${x}</button>`;
+ app.innerHTML=testata(n,`<p>${g.d}</p>${nd?`<p class="quando">${n==='Uccelli'?'Vivi ancora oggi':`${conta(nd)} generi nell’atlante · ${arco(nd)}`}</p>`:''}`).replace('<h1>',TORNA_E)+`<div class="dentro pag enc">
+ ${g.su||g.f.length?`<div class="rami">${g.su?`<p><b>Fa parte di</b>${chipG([g.su])}</p>`:''}${g.f.length?`<p><b>Comprende</b>${chipG(g.f)}</p>`:''}</div>`:''}
+ ${facce(ritr)}
+ <h2>In sintesi</h2><ul class="sint">${g.s.map(([t,c,x,pp,paul])=>`<li><div><b>${t}</b><em class="c${c}">${CERTO[c]}</em></div><p>${x}</p>${pp.length||paul?`<p class="fo">${pp.map(par).join('')}${paul?`<small>Paul 2024, p. ${paul}</small>`:''}</p>`:''}</li>`).join('')}</ul>
+ ${g.p.length?`<h2>Da leggere nel manuale</h2><ul class="ris">${g.p.map(x=>{const v=INDICE[x.split('.')[0]-1].v.find(y=>y[1]===x);return `<li><button data-par="${x}"><small>${x}</small>${v?v[2]:''}</button></li>`}).join('')}</ul>`:''}
+ ${g.a.length?`<h2>Tutti i passaggi sul gruppo</h2><p class="nota">Tocca un passaggio per aprirlo nel manuale.</p>${perArg(D,g.a,'a')}`:n==='Dinosauri'?'<h2>I passaggi</h2><p>Dei dinosauri in generale parla tutto il manuale. Apri un gruppo per trovare i suoi passaggi.</p>':''}
+ ${g.b.length?`<h2>Passaggi sui singoli generi</h2>${perArg(D,g.b,'b')}`:''}
+ ${ix.length||g.alt?.length?`<h2>I generi</h2>${g.g.map(q=>{const l=ix.filter(i=>ATLANTE[i][7]===q);return `${g.g.length>1?`<h3>${q}</h3>`:''}${chipE([...new Set(l.map(nomeA))])}`}).join('')}${g.alt?.length?`${chipE(g.alt)}<p class="nota">Solo quelli che il manuale nomina: l’atlante non comprende questo gruppo.</p>`:''}`:''}</div>`;attivaArg(D);pigre()};
+const pagGenere=(D,n)=>{const [pp,sp,al]=D.e[n]||[[],[],''],a=ATLANTE.find(x=>x[0].split(' ')[0]===n),r=RIT.find(x=>x.n===n),q=r?suDi(r).length:0;
+ const gr=a?Object.values(D.g).find(g=>g.g.includes(a[7]))?.n:al,c=r&&(r.h?{h:`<figure><button class="foto" data-z="${r.img}" aria-label="Ingrandisci"><img data-f="${r.img}" class="pigra" alt="${n}"></button><figcaption><span class="cr">${r.cr}</span></figcaption></figure>${r.h}`}:LEZIONI[41].flatMap(t=>t.c).find(c=>c.t.replace(/<[^>]+>/g,'')===n));
+ const fo=a&&a[4].split(', '),vic=fo&&fo.length>1?[...new Set(ATLANTE.filter(x=>x!==a&&x[4].split(', ').length>1&&x[4].split(',')[0]===fo[0]&&x[4].split(', ').at(-1)===fo.at(-1)).map(x=>x[0].split(' ')[0]))].filter(x=>x!==n):[];
+ ELL={a:pp};
+ app.innerHTML=testata(n==='Senza nome'?n:`<i>${n}</i>`,a?`<p>${a[1]}</p>`:'').replace('<h1>',TORNA_E)+`<div class="dentro pag enc">
+ ${gr?`<div class="rami"><p><b>Gruppo</b>${chipG([gr])}</p></div>`:''}
+ ${a?`<dl class="dati2"><dt>Specie tipo</dt><dd><i>${a[0]}</i></dd><dt>Quando</dt><dd>${a[2]} ${a[3]}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd></dl>`:'<p class="nota">Non ha una riga nell’atlante. Qui trovi dove il manuale ne parla.</p>'}
+ ${c?`<div class="teo">${c.h}</div>`:''}
+ ${q?`<button class="bott" data-su="${n}">Fai le domande su ${n}: ${q}</button>`:''}
+ ${sp.length?`<h2>${sp.length===1?'La specie':`Le specie: ${sp.length}`}</h2><p class="nota">Secondo Paul, 2024. Quando lui unisce generi diversi, il nome può cambiare.</p><ul class="ris pas">${sp.map(k=>{const [i,t]=D.sp[k],z=t.split(' · ');return `<li><button data-r="42,${i}"><span><b>${esc(z[0])}</b><br>${esc(z.slice(1).join(' · '))}</span></button></li>`}).join('')}</ul>`:''}
+ ${pp.length?`<h2>Dove ne parla il manuale</h2>${perArg(D,pp,'a')}`:''}
+ ${vic.length?`<h2>Stessa formazione</h2><p class="nota">Altri generi dell’atlante trovati nella stessa formazione. Non è detto che siano vissuti nello stesso momento.</p>${chipE(vic)}`:''}
+ ${gr?`<h2>Come viveva?</h2><p>Per abitudini, nidi e difesa guarda la sintesi del gruppo.</p><button class="bott piano" data-eg="${gr}">Apri ${gr}</button>`:''}</div>`;
+ if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>d.open=true);attivaArg(D);if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>riempiE(D,d));pigre()};
+const casaE=D=>{const riga=(n,l)=>`<li style="--l:${Math.min(l,5)}"><button data-eg="${n[0]}"><b>${n[0]}</b><small>${n[0]==='Uccelli'?'vivi':conta(n)}</small></button></li>${n[3].map(x=>riga(x,l+1)).join('')}`,V=Object.values(D.g).filter(g=>g.vic),T=Object.keys(D.e),lett=[...new Set(T.map(x=>x[0]))];
+ app.innerHTML=testata('Enciclopedia',`<p>${Object.keys(D.g).length} gruppi, ${T.length-1} generi, ${D.p.length.toLocaleString('it-IT')} passaggi del manuale.</p><input class="cerca" id="cercaE" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca un gruppo o un genere" placeholder="Un gruppo o un genere">`).replace('<h1>',TORNA_E)+`<div class="dentro pag enc"><div id="trovE"></div><div id="tuttoE"><h2>I gruppi</h2><ul class="gruE">${riga(ALBERO,0)}</ul><h2>Vicini, ma non dinosauri</h2><ul class="gruE">${V.map(g=>`<li style="--l:0"><button data-eg="${g.n}"><b>${g.n}</b></button></li>`).join('')}</ul><h2>I generi dalla A alla Z</h2>${lett.map(x=>{const l=T.filter(y=>y[0]===x);return `<details class="cap let" data-let="${x}"><summary><b>${x}</b><em>${l.length}</em></summary><div></div></details>`}).join('')}</div></div>`;
+ document.querySelectorAll('[data-let]').forEach(d=>{const k=d.dataset.let,u=d.lastElementChild,m=()=>{if(!u.innerHTML)u.innerHTML=chipE(T.filter(y=>y[0]===k))};if(LE.has(k)){d.open=true;m()}d.ontoggle=()=>{if(d.open){LE.add(k);m()}else LE.delete(k)}});
+ const c=$('#cercaE'),f=()=>{const q=liscia(EQ.trim()),o=$('#trovE');$('#tuttoE').hidden=q.length>1;if(q.length<2){o.innerHTML='';return}
+  const gg=Object.keys(D.g).filter(x=>liscia(x).includes(q)),ss=T.filter(x=>liscia(x).includes(q)).sort((a,b)=>liscia(b).startsWith(q)-liscia(a).startsWith(q)||a.localeCompare(b));
+  o.innerHTML=`${gg.length?`<h2>Gruppi</h2>${chipG(gg)}`:''}${ss.length?`<h2>Generi: ${ss.length}</h2>${chipE(ss.slice(0,60))}`:''}${gg.length||ss.length?'':`<p>Nessun gruppo o genere con questo nome.</p>`}<button class="bott piano" data-cg="${esc(EQ.trim())}">Cerca «${esc(EQ.trim())}» in tutto il manuale</button>`};
+ c.value=EQ;c.oninput=()=>{EQ=c.value;f()};f()};
+const pagE=async()=>{const io=EN.at(-1),y=POI;POI=0;if(!ENC)app.innerHTML=testata('Enciclopedia').replace('<h1>',TORNA_E)+'<div class="dentro pag"><p class="attesa">Apro l’enciclopedia…</p></div>';
+ let D;try{D=await enc()}catch{if(document.body.dataset.v==='enc')app.innerHTML=testata('Enciclopedia').replace('<h1>',TORNA_E)+'<div class="dentro pag"><p>Non riesco ad aprirla. Controlla la connessione e riprova.</p></div>';return}
+ if(document.body.dataset.v!=='enc'||EN.at(-1)!==io)return;
+ if(!io)casaE(D);else if(io.t==='g')pagGruppo(D,io.n);else pagGenere(D,io.n);
+ if(io?.ap)io.ap.forEach(k=>{const d=document.querySelector(`[data-arg="${k[0]}"]`);if(d){d.open=true;riempiE(D,d,k[1])}});
+ scrollTo(0,y)};
+const tornaE=()=>{POI=RE.y;vai('enc')};
+const lasciaE=()=>{const e=EN.at(-1);if(e)e.ap=[...document.querySelectorAll('[data-arg][open]')].map(d=>[d.dataset.arg,!d.querySelector('[data-tutti]')])};
 /* ---------- pagine della barra ---------- */
 const testata=(t,d='')=>`<header class="pagt"><div class="dentro"><h1>${t}</h1>${d}</div></header>`;
 const VISTE={
@@ -324,10 +382,11 @@ const VISTE={
   <div class="conti"><div><b>${n}</b>domande viste</div><div><b>${V.filter(i=>P.carte[i].b>=3).length}</b>ben ricordate</div><div><b>${Object.keys(DOMANDE).length}</b>in tutto</div></div>
   <button class="bott piano" data-a="libero">A caso da tutto il corso</button><button class="bott piano" style="margin-top:10px" data-a="figureTutte">A caso sulle figure</button></div>`},
  tempo(){tempo()},
+ enc(){pagE()},
  albero(){app.innerHTML=testata('Albero',`<p>Tocca un gruppo per aprirlo. Il numero conta i generi dell’atlante.</p>`).replace('<h1>',INDIETRO)+`<div class="dentro pag alb">${ramo(ALBERO,0)}<p class="nota">È lo schema classico, semplificato. La posizione di alcuni gruppi è discussa: ne parla il paragrafo 4.16.</p></div>`},
  raccolta(){const L2=RIT.map(livello),n1=L2.filter(x=>x>0).length,n2=L2.filter(x=>x>1).length,O=RIT.map((r,i)=>[r,L2[i]]);
   app.innerHTML=testata('La tua raccolta',`<p>${n1} incontrati, ${n2} conosciuti, su ${RIT.length} animali.</p>`).replace('<h1>',INDIETRO)+`<div class="dentro pag"><p>Un animale si scopre quando fai una tappa che ne parla a lungo. Diventa conosciuto con tre risposte giuste su di lui.</p>${[['Celebri',r=>!r.lib],['Altri teropodi',r=>r.lib==='ter'],['Altri sauropodomorfi',r=>r.lib==='sau'],['Altri ornitischi',r=>r.lib==='orn']].map(([t,f])=>{const g=O.filter(([r])=>f(r)),v=g.filter(x=>x[1]).length;return `<details class="cap" ${t==='Celebri'?'open':''}><summary><b>${t}</b><em>${v}/${g.length}</em></summary><div class="racc">${g.map(([r,l])=>`<button class="l${l}" data-an="${r.n}" ${l?'':'aria-label="Animale ancora da trovare"'}>${l?`<img class="pigra" data-f="${r.img}" alt="">`:'<span class="ig">?</span>'}<b>${l?`<i>${r.n}</i>`:'Da trovare'}</b>${l===2?`<em>${ICO.ok}</em>`:''}</button>`).join('')}</div></details>`}).join('')}</div>`;pigre()},
- cerca(){app.innerHTML=testata('Esplora',`<div class="porte">${[['tempo','Tempo',ICO.ore],['albero','Albero',ICO.ramo],['raccolta','Raccolta',ICO.carte]].map(([v,t,i])=>`<button data-vai="${v}">${i}<span>${t}</span></button>`).join('')}</div><input class="cerca" id="cerca" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca"><div class="scelte" role="group" aria-label="Dove cercare">${[['atlante','Atlante'],['parole','Parole'],['testo','Manuale']].map(([k,t])=>`<button data-dove="${k}">${t}</button>`).join('')}</div>`)+'<div class="dentro pag" id="voci"></div>';cercaIn(DOVE);$('#cerca').oninput=e=>{Q=e.target.value;trova()}},
+ cerca(){EN=[];app.innerHTML=testata('Esplora',`<div class="porte">${[['enc','Enciclopedia',ICO.libro],['tempo','Tempo',ICO.ore],['albero','Albero',ICO.ramo],['raccolta','Raccolta',ICO.carte]].map(([v,t,i])=>`<button data-vai="${v}">${i}<span>${t}</span></button>`).join('')}</div><input class="cerca" id="cerca" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca"><div class="scelte" role="group" aria-label="Dove cercare">${[['atlante','Atlante'],['parole','Parole'],['testo','Manuale']].map(([k,t])=>`<button data-dove="${k}">${t}</button>`).join('')}</div>`)+'<div class="dentro pag" id="voci"></div>';cercaIn(DOVE);$('#cerca').oninput=e=>{Q=e.target.value;trova()}},
  tu(){const n=TAPPE.filter(fatta).length;
   app.innerHTML=testata('Tu')+`<div class="dentro pag"><div class="conti"><div><b>${serie()}</b>${serie()===1?'giorno':'giorni di fila'}</div><div><b>${n}/${TAPPE.length}</b>tappe</div><div><b>${P.punti}</b>punti</div></div>
   ${IN_APP()?'':`<h2>Sul telefono</h2>${bloccoInstalla()}`}
@@ -465,7 +524,7 @@ const finale=()=>{
  ${pros?`<button class="bott" data-t="${pros.id}">Prossima: ${pros.t}</button>`:''}<button class="bott piano" style="margin-top:10px" data-a="casa">Torna al percorso</button></div>`;scrollTo(0,0);G=null};
 /* ---------- comandi ---------- */
 const AZ={
- chiudi,indice,aspetto,
+ indE:indietroE,tornaE,chiudi,indice,aspetto,
  installa(){const e=window.INSTALLA;if(!e)return come();e.prompt();e.userChoice.then(c=>{window.INSTALLA=null;if(c.outcome==='accepted'){AS.noinst=1;vesti();if(document.body.dataset.v!=='gioco'&&!L)vai(document.body.dataset.v)}})},
  mostraTu(){vai('tu')},noinst(b){AS.noinst=1;vesti();b.closest('.inst').remove()},
  segna(b){const c=INDICE[L.n-1],q=segnoQui();if(q)LB.segni=LB.segni.filter(x=>x!==q);else LB.segni.push({c:L.n,h:L.sez?L.sez[0]:'',i:L.i,t:L.sez?L.sez[2]:c.t});salvaLB();misura()},
@@ -490,7 +549,7 @@ const AZ={
 };
 document.addEventListener('click',e=>{
  if(e.target===sopra){chiudi();return}
- const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg],[data-vo],[data-evi],[data-ev],[data-sn],[data-tn],[data-vn],[data-voz]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
+ const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg],[data-vo],[data-evi],[data-ev],[data-sn],[data-tn],[data-vn],[data-voz],[data-eg],[data-es],[data-tutti]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
  if(d.a!=='torna'&&!d.v&&(d.vai||d.c||d.t||d.r)){salto=null;$('#torna')?.remove()}
  if(d.a)AZ[d.a](b);else if(d.g)parola(d.g);else if(d.n)nota(d.n);else if(d.z)visore(d.z,figureVicine(b));
  else if(d.y)video(d.y);
@@ -506,6 +565,8 @@ document.addEventListener('click',e=>{
  else if(d.salta){for(const l of PROVE(d.salta).lez)for(const t of LEZIONI[l])if(!fatta(t)){P.fatte[t.id]=t.nd?0:-1;P.salt[t.id]=1}salva();vai('percorso')}
  else if(d.rl)sessione(nomeL(+d.rl),bilancio()[d.rl].ids);
  else if(d.dur){AS.dur=+d.dur;vesti();const y=scrollY;vai('ripasso');scrollTo(0,y)}
+ else if(d.eg)apriE('g',d.eg);else if(d.es)apriE('s',d.es);
+ else if(d.tutti)enc().then(D=>riempiE(D,b.closest('[data-arg]'),true));
  else if(d.an)scheda(d.an);
  else if(d.su){const r=RIT.find(x=>x.n===d.su);sessione(d.su,suDi(r),null)}
  else if(d.ge)genere(+d.ge);
