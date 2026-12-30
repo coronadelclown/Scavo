@@ -13,7 +13,7 @@ const entra=async t=>{
  const sgonfia=x=>new Response(new Blob([x]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
  window.APRI_CAPITOLO=async n=>sgonfia(await apri(k,await prendi(window.CAPITOLI[n])));
  const s=document.createElement('script');s.textContent=await sgonfia(d);document.body.append(s);
- const a=document.createElement('script');a.src='app.js?v=aa4abca613';document.body.append(a)};
+ const a=document.createElement('script');a.src='app.js?v=67b5099708';document.body.append(a)};
 const chiedi=m=>{app.innerHTML=`<form class="dentro" style="padding-block:18vh 40px;max-width:460px"><h1 style="font-size:40px">Dinosauria</h1><p style="margin:10px 0 4px">Contenuti privati. Incolla la chiave: su questo dispositivo te la chiedo una volta sola.</p><p class="nota">Hai già Dinosauria aperta sul computer? Vai in «Tu» e inquadra il codice con il telefono: si sblocca da solo.</p><input class="cerca" id="chiave" aria-label="Chiave" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-…"><button class="bott">Apri</button><p id="err" role="alert" style="margin-top:12px;font-weight:600"></p></form>`;
  const e=app.querySelector('#err');e.textContent=m||'';
  app.querySelector('form').onsubmit=async ev=>{ev.preventDefault();e.textContent='Apro…';try{await entra(app.querySelector('#chiave').value)}catch(x){e.textContent=dire(x)}}};
