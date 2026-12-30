@@ -234,3 +234,4 @@ mark.seg{background:light-dark(#ffe48f,#6b551a);cursor:pointer;padding:1px 0}mar
 blockquote{margin:6px 0 14px;padding:0 0 0 14px;border-left:4px solid #e2b53a;font-size:17px;line-height:1.5}
 #teston{width:100%;min-height:120px;font:17px/1.5 Testo;border-radius:12px;padding:12px;background:var(--piano);color:var(--ink);border:1px solid var(--linea)}
 .tuan{margin-top:6px;font-weight:600;white-space:pre-wrap}.x[data-a=ascolta][aria-pressed=true]{background:var(--piano);color:light-dark(#b4532a,#ff9d6e)}.pag .bott svg,.foglio .bott svg{width:22px;vertical-align:-4px;margin-right:10px}
+#voce button{width:48px}
