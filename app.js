@@ -448,6 +448,7 @@ const VISTE={
   <h2>Tema</h2>${temi()}
   <h2>Ascolto</h2><p>Teoria e capitoli letti dalla voce del telefono.</p><button class="bott piano" data-vo="voce">${ICO.voce}Scegli la voce</button>
   <h2>I tuoi progressi</h2><p>Restano su questo dispositivo. Salva ogni tanto una copia: se il browser cancella i dati, la ricarichi. Serve anche a passare dal PC al telefono, perché le due copie si uniscono.</p><p class="eti" id="ultima" style="margin-top:12px">${statoSalva()}</p><button class="bott" data-a="salvaFile">${ICO.giu}Salva una copia</button><div class="scelte due2" style="margin-top:10px"><button data-a="caricaFile">Carica una copia</button><button data-a="esporta">Copia come codice</button><button data-a="importa">Incolla un codice</button></div><div id="cod"></div>
+  <h2>Aggiornamenti</h2><p>L’app si aggiorna da sola quando la apri con la rete. Se vedi ancora la versione vecchia, controlla da qui.</p><button class="bott" data-a="aggiorna" style="margin-top:12px">${ICO.giu}Cerca aggiornamenti</button><p id="agg" role="status" style="margin-top:10px;font-weight:600"></p>${MOBILE?`<details style="margin-top:8px"><summary style="padding:12px 0;font-weight:700;cursor:pointer">L’icona è ancora quella vecchia?</summary><p>La cambia il telefono, non l’app. Se hai installato con Chrome: apri Dinosauria, tocca il menu ⋮ e cerca l’avviso di aggiornamento dell’app. Se non c’è, chiudi l’app, apri Chrome, scrivi <b>chrome://webapks</b> nella barra degli indirizzi e tocca «Update» sotto Dinosauria.</p></details>`:''}
   <p class="nota" style="margin-top:30px">Per uso privato. La teoria è il testo del tuo manuale; le fonti sono sotto ogni figura e in fondo ai capitoletti.</p></div>`;vesti();statoScarico()}};
 let DOVE='atlante',Q='',IND_A=null;
 const cercaIn=d=>{DOVE=d;document.querySelectorAll('[data-dove]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dove===d));const c=$('#cerca');c.value=Q;c.placeholder={atlante:'Nome, gruppo, paese, epoca',parole:`Una delle ${GLOSSARIO.length} parole`,testo:'Una o più parole del manuale'}[d];trova()};
@@ -580,6 +581,14 @@ const finale=()=>{
 const AZ={
  indE:indietroE,tornaE,chiudi,indice,aspetto,
  installa(){const e=window.INSTALLA;if(!e)return come();e.prompt();e.userChoice.then(c=>{window.INSTALLA=null;if(c.outcome==='accepted'){AS.noinst=1;vesti();if(document.body.dataset.v!=='gioco'&&!L)vai(document.body.dataset.v)}})},
+ async aggiorna(b){const e=$('#agg');b.disabled=true;e.textContent='Controllo…';
+  try{const u=new URL('./index.html?agg='+Date.now(),location.href).href,x=await fetch(u,{cache:'no-store'});if(!x.ok)throw 0;const h=await x.text();
+   window.caches&&caches.open('scavo').then(c=>setTimeout(()=>c.delete(u),500));
+   const d=h.match(/DATI="([^"]+)"/)?.[1],v=h.match(/stile\.css\?v=(\w+)/)?.[1];
+   if(window.DATI&&(d!==window.DATI||v!==window.VERSIONE)){e.textContent='C’è una versione nuova: la carico…';await (await navigator.serviceWorker?.getRegistration())?.update().catch(()=>{});return setTimeout(()=>location.reload(),900)}
+   e.textContent='Hai già la versione più recente.'}
+  catch{e.textContent='Non riesco a controllare: serve la connessione.'}
+  b.disabled=false},
  mostraTu(){vai('tu')},noinst(b){AS.noinst=1;vesti();b.closest('.inst').remove()},
  segna(b){const c=INDICE[L.n-1],q=segnoQui();if(q)LB.segni=LB.segni.filter(x=>x!==q);else LB.segni.push({c:L.n,h:L.sez?L.sez[0]:'',i:L.i,t:L.sez?L.sez[2]:c.t});salvaLB();misura()},
  torna(b){const [n,i]=salto.pop();if(!salto.length)b.remove();else b.lastChild.textContent='Torna al capitolo '+salto.at(-1)[0];if(L&&L.n===n)portaA(L.b[i]);else leggi_(n,{i})},
