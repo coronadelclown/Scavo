@@ -252,3 +252,4 @@ blockquote{margin:6px 0 14px;padding:0 0 0 14px;border-left:4px solid #e2b53a;fo
 .nomeE{flex:1;min-width:0;min-height:48px;text-align:left;padding:5px 0 5px 8px}.nomeE b{display:block;font:700 18px/1.2 Titoli;overflow-wrap:anywhere}.nomeE small{font-size:14px;color:var(--tenue)}
 .strada{display:flex;flex-wrap:wrap;gap:0 2px;margin:0 0 14px;--c:var(--tenue)}.strada button{min-height:42px;padding:6px 4px 6px 0;font-weight:700;color:var(--c);text-decoration:underline;text-underline-offset:4px}.strada button+button::before{content:"›";display:inline-block;margin:0 8px 0 4px;color:var(--tenue);text-decoration:none}
 .alberoE ul>li::after{top:27px}.alberoE ul>li:last-child::before{height:29px}.enc [data-tuttie]{background:var(--piano);border-radius:12px;padding:8px 16px;margin-top:10px}.foglia{margin-left:0}
+.stato{margin:18px 0}.stato .bott{margin:12px 0}
