@@ -307,7 +307,7 @@ const unisci=d=>{const D=/^\d{4}-\d\d-\d\d$/;if(!d||typeof d.fatte!=='object'||!
 const accolto=()=>{ricordo=null;apri(`<div class="foglio" role="dialog" aria-label="Progressi caricati"><div class="dentro"><h2>Progressi uniti</h2><p>Ora hai ${TAPPE.filter(fatta).length} tappe fatte e ${viste().length} domande viste.</p><button class="bott" data-vai="percorso">Vai al percorso</button></div></div>`)};
 /* ---------- enciclopedia: gruppi e generi con i passaggi del manuale ---------- */
 let LE=new Set(),ENC=null,EN=[],EQ='',RE=null;
-const enc=()=>ENC??=cap(44).then(t=>JSON.parse(t)).catch(e=>{ENC=null;throw e});
+const enc=()=>ENC??=Promise.all([cap(44),cap(46)]).then(l=>Object.assign(...l.map(t=>JSON.parse(t)))).catch(e=>{ENC=null;throw e});
 const CERTO={f:'Ben documentato',p:'Probabile',i:'Incerto'};
 const apriE=(t,n)=>{while(sopra.firstChild)chiudi();const v=document.body.dataset.v;if(v==='enc')lasciaE();if(v==='raccolta')RAC=new Set([...document.querySelectorAll('.cap[open] summary b')].map(b=>b.textContent));EN.push({t,n,da:v==='leggi'?'cerca':VISTE[v]?v:'percorso',y:scrollY});vai('enc')};
 const indietroE=()=>{const e=EN.pop();if(!e)return vai('cerca');if(e.da==='enc')POI=e.y;vai(e.da);if(e.da==='raccolta'&&RAC)document.querySelectorAll('.cap').forEach(d=>d.open=RAC.has(d.querySelector('summary b').textContent));if(e.da!=='enc')scrollTo(0,e.y)};
@@ -342,19 +342,20 @@ const mappe=(E,v,vicino)=>{const [t,e,p,luogo]=v,a=p.filter(x=>x[2]!=null).map(x
 const TIPO_E={o:'Fossile originale',c:'Calco',e:'Esposto',m:'Modello in vita'};
 const perCont=(E,l,f)=>{const G={};l.forEach(x=>(G[E.mus[x[0]][3]]??=[]).push(x));return Object.entries(G).map(([c,q])=>`<h4>${c}</h4><ul class="mus">${q.map(f).join('')}</ul>`).join('')};
 const luogoM=m=>`<b>${m[0]}</b><small>${m[1]}, ${m[2]}</small>`;
-const completa=async(D,n)=>{const z=$('#extra');if(!z)return;let E;try{E=await ext()}catch{z.innerHTML='<p class="nota">Mappe e musei non si aprono senza connessione. Usa «Scarica tutto» in «Tu».</p>';return}if($('#extra')!==z)return;
+const completa=async(D,n)=>{const z=$('#mappeZ'),mz=$('#museiZ'),az=$('#altroZ');if(!z)return;let E;try{E=await ext()}catch{z.innerHTML='<p class="nota">Mappe e musei non si aprono senza connessione. Usa «Scarica tutto» in «Tu».</p>';return}if($('#mappeZ')!==z)return;
  const g=E.g[n],sp=(D.e[n]?.[1]||[]).map(k=>[D.sp[k][1].split(' · ')[0],E.s[D.sp[k][0]]]).filter(x=>x[1]);
  const voci=[...(g?[['Tutto il genere',g]]:[]),...(g&&sp.length<2?[]:sp)];
  const ved=E.ved[n],rep=E.rep[n],col=E.col[n],st=E.st[n],cl=E.cla[n];
- z.innerHTML=`${voci.length&&n!=='Senza nome'?`<h2>Dove viveva</h2>${voci.length>1?`<label class="sel"><span>Specie</span><select id="qualeS">${voci.map((v,i)=>`<option value="${i}">${esc(v[0])}</option>`).join('')}</select></label>`:''}<div class="scelte" role="group" aria-label="Ingrandimento"><button data-vic="0">Mondo</button><button data-vic="1">Da vicino</button></div><div id="carte"></div><p class="nota">Il punto indica il centro approssimato della formazione che ha dato i fossili, non il confine di dove viveva la specie. Terre di allora: Scotese e Wright, PaleoDEM (2018), un quadro ogni 5 milioni di anni; in marrone i rilievi.</p>`:''}
- <h2>Dove vederlo</h2>${ved?`${perCont(E,ved,([m,t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${luogoM(E.mus[m])}<em>${TIPO_E[t]}${u.includes('wikipedia.org')?' · fonte: Wikipedia, da confermare':''}</em></a></li>`)}<p class="nota">Dai siti dei musei o da blog specializzati, giornali e fonti turistiche, letti a dicembre 2026: tocca il museo per aprire la fonte. Le sale cambiano: verifica prima di partire.</p>`:'<p>Non ho trovato una fonte che confermi un reperto esposto al pubblico. Sotto trovi i musei che lo conservano: puoi chiedere a loro.</p>'}
- ${rep?`<h3>Chi conserva i reperti principali</h3><ul class="mus">${rep.map(([m,c,k])=>`<li><div>${m>=0?luogoM(E.mus[m]):'<b>Museo non identificato con certezza</b>'}<small>${c.map(esc).join('; ')}${k>c.length?` e altri ${k-c.length}`:''}</small></div></li>`).join('')}</ul><p class="nota">Codici dalle tavole di Jones. Conservato non vuol dire esposto.</p>`:''}
- ${col?`<details class="cap"><summary><b>Altre collezioni con suoi reperti</b><em>${col.length}</em></summary>${perCont(E,col,([m,k,pi])=>`<li><div>${luogoM(E.mus[m])}<small>${pi?'almeno ':''}${k} ${k===1?'reperto':'reperti'} in catalogo</small></div></li>`)}<p class="nota">Cataloghi pubblicati dai musei su GBIF, compresi calchi e frammenti. Di solito sono nei depositi.</p></details>`:''}
- ${cl?`<h2>Classificazione completa</h2><p class="catena">${cl.map(c=>`<span>${c}</span>`).join(' › ')}</p><p class="nota">Secondo Jones, 2024–2026.</p>`:''}
- ${st?`<h2>Studi scientifici</h2><ul class="studi">${st.map(([y,au,t,j,doi,k])=>`<li><a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener"><small>${esc(au)}, ${y}${k===2?' · descrizione originale':''}</small>${esc(t)}<small>${esc(j)}</small></a></li>`).join('')}</ul><p class="nota">Una scelta degli articoli che hanno ${n} nel titolo, dal catalogo OpenAlex.</p>`:''}`;
+ z.innerHTML=voci.length&&n!=='Senza nome'?`${voci.length>1?`<label class="sel"><span>Specie</span><select id="qualeS">${voci.map((v,i)=>`<option value="${i}">${esc(v[0])}</option>`).join('')}</select></label>`:''}<div class="scelte" role="group" aria-label="Ingrandimento"><button data-vic="0">Mondo</button><button data-vic="1">Da vicino</button></div><div id="carte"></div><p class="nota">Il punto è il centro approssimato della formazione che ha dato i fossili, non il confine di dove viveva. Terre di allora: Scotese e Wright, 2018; in marrone i rilievi.</p>`:'';
+ mz.innerHTML=ved||rep?`<h2 id="s-mus">Dove vederlo</h2>${ved?`${perCont(E,ved,([m,t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${luogoM(E.mus[m])}<em>${TIPO_E[t]}${u.includes('wikipedia.org')?' · fonte: Wikipedia, da confermare':''}</em></a></li>`)}<p class="nota">Da siti dei musei, blog specializzati, giornali e fonti turistiche, letti a dicembre 2026: tocca il museo per aprire la fonte. Le sale cambiano: verifica prima di partire.</p>`:'<p>Non ho trovato una fonte che confermi un reperto esposto al pubblico.</p>'}
+ ${rep?`<details class="cap" ${ved?'':'open'}><summary><b>Chi conserva i fossili</b><em>${rep.length}</em></summary><ul class="mus">${rep.map(([m,c,k])=>`<li><div>${m>=0?luogoM(E.mus[m]):'<b>Museo non identificato con certezza</b>'}<small>${c.map(esc).join('; ')}${k>c.length?` e altri ${k-c.length}`:''}</small></div></li>`).join('')}</ul><p class="nota">Reperti principali, dai codici delle tavole di Jones. Conservato non vuol dire esposto.</p></details>`:''}`:'';
+ az.innerHTML=`${st?`<details class="cap"><summary><b>Studi scientifici</b><em>${st.length}</em></summary><ul class="studi">${st.map(([y,au,t,j,doi,k])=>`<li><a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener"><small>${esc(au)}, ${y}${k===2?' · descrizione originale':''}</small>${esc(t)}<small>${esc(j)}</small></a></li>`).join('')}</ul><p class="nota">Una scelta degli articoli che hanno ${n} nel titolo, dal catalogo OpenAlex.</p></details>`:''}
+ ${cl?`<details class="cap"><summary><b>Classificazione completa</b><em>${cl.length}</em></summary><p class="catena">${cl.map(c=>`<span>${c}</span>`).join(' › ')}</p><p class="nota">Secondo Jones, 2024–2026.</p></details>`:''}
+ ${col?`<details class="cap"><summary><b>Altre collezioni con suoi reperti</b><em>${col.length}</em></summary>${perCont(E,col,([m,k,pi])=>`<li><div>${luogoM(E.mus[m])}<small>${pi?'almeno ':''}${k} ${k===1?'reperto':'reperti'} in catalogo</small></div></li>`)}<p class="nota">Cataloghi pubblicati dai musei su GBIF, compresi calchi e frammenti. Di solito sono nei depositi.</p></details>`:''}`;
+ sommario();
  let vic=0,k=0;const agg=()=>{const c=$('#carte');if(!c)return;c.innerHTML=mappe(E,voci[k][1],vic);z.querySelectorAll('[data-vic]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vic===vic))};
  if(voci.length){agg();z.querySelectorAll('[data-vic]').forEach(b=>b.onclick=()=>{vic=+b.dataset.vic;agg()});const s=$('#qualeS');if(s)s.onchange=()=>{k=+s.value;agg()}}
- if(n===EN.at(-1)?.n&&POY){scrollTo(0,POY);POY=0}};
+ if(n===EN.at(-1)?.n)riapri(EN.at(-1));if(n===EN.at(-1)?.n&&POY){scrollTo(0,POY);POY=0}};
 /* ---------- elenchi ordinati ---------- */
 let LISTE=[];
 const gruppiSotto=nd=>[...new Set([...nd[2],...nd[3].flatMap(gruppiSotto)])];
@@ -377,7 +378,7 @@ const elenco=(D,nd)=>{const gr=gruppiSotto(nd),T=[...new Set(ATLANTE.filter(a=>g
  z.querySelectorAll('[data-lis]').forEach(d=>{d.ontoggle=()=>riempi(d);riempi(d)})};
 const mappaG=async(D,nd)=>{const z=$('#mappaG');if(!z)return;let E;try{E=await ext()}catch{z.remove();return}if($('#mappaG')!==z)return;const gr=gruppiSotto(nd),P=new Map();ATLANTE.filter(a=>gr.includes(a[7])).forEach(a=>{const g=E.g[a[0].split(' ')[0]];g&&g[2].forEach(p=>P.set(p[0]+','+p[1],[p[0],p[1]]))});if(!P.size)return;
  z.innerHTML=`<h2>Dove sono stati trovati</h2><figure>${disegna(E,[...P.values()],null,0,`Luoghi dei ritrovamenti: ${nd[0]}`)}<figcaption>${P.size} ${P.size===1?'area':'aree'} di ritrovamento, sulle terre di oggi. Apri un genere per vedere anche quelle del suo tempo.</figcaption></figure>`};
-let POY=0;
+let POY=0,MAPG=null;
 const TORNA_E=`<button class="x torna" data-a="indE" aria-label="Indietro">${ICO.sx}</button><h1>`;
 const pagGruppo=(D,n)=>{const g=D.g[n],nd=(function f(x){return x[0]===n?x:x[3].map(f).find(Boolean)})(ALBERO),ix=ATLANTE.map((a,i)=>i).filter(i=>g.g.includes(ATLANTE[i][7])),miei=[...ix.map(nomeA),...(g.alt||[])];
  let ritr=miei;if(!RIT.some(r=>miei.includes(r.n))&&nd){const tt=[];(function f(x){tt.push(...x[2]);x[3].forEach(f)})(nd);ritr=ATLANTE.filter(a=>tt.includes(a[7])).map(a=>a[0].split(' ')[0])}
@@ -385,28 +386,35 @@ const pagGruppo=(D,n)=>{const g=D.g[n],nd=(function f(x){return x[0]===n?x:x[3].
  app.innerHTML=testata(n,`<p>${g.d}</p>${nd?`<p class="quando">${n==='Uccelli'?'Vivi ancora oggi':`${conta(nd)} generi nell’atlante · ${arco(nd)}`}</p>`:''}`).replace('<h1>',TORNA_E)+`<div class="dentro pag enc">
  ${g.su?`<p class="eti2">Fa parte di</p>${strada(n)}`:''}${g.f.length?`<div class="rami"><p><b>Si divide in</b>${chipG(g.f)}</p></div>`:''}
  ${facce(ritr)}
- <h2>In sintesi</h2><ul class="sint">${g.s.map(([t,c,x,pp,paul])=>`<li><div><b>${t}</b><em class="c${c}">${CERTO[c]}</em></div><p>${x}</p>${pp.length||paul?`<p class="fo">${pp.map(par).join('')}${paul?`<small>Paul 2024, p. ${paul}</small>`:''}</p>`:''}</li>`).join('')}</ul>
- ${g.p.length?`<h2>Da leggere nel manuale</h2><ul class="ris">${g.p.map(x=>{const v=INDICE[x.split('.')[0]-1].v.find(y=>y[1]===x);return `<li><button data-par="${x}"><small>${x}</small>${v?v[2]:''}</button></li>`}).join('')}</ul>`:''}
- ${g.a.length?`<h2>Tutti i passaggi sul gruppo</h2><p class="nota">Tocca un passaggio per aprirlo nel manuale.</p>${perArg(D,g.a,'a')}`:n==='Dinosauri'?'<h2>I passaggi</h2><p>Dei dinosauri in generale parla tutto il manuale. Apri un gruppo per trovare i suoi passaggi.</p>':''}
- ${g.b.length?`<h2>Passaggi sui singoli generi</h2>${perArg(D,g.b,'b')}`:''}
- <div id="mappaG"></div>
+ <h2>Come vivevano</h2><ul class="sint">${g.s.map(([t,c,x,pp,paul])=>`<li><div><b>${t}</b><em class="c${c}">${CERTO[c]}</em></div><p>${x}</p>${pp.length||paul?`<p class="fo">${pp.map(par).join('')}${paul?`<small>Paul 2024, p. ${paul}</small>`:''}</p>`:''}</li>`).join('')}</ul>
  ${nd&&gruppiSotto(nd).length?`<h2>Tutte le specie</h2><p id="quanti"></p><p class="eti">Ordina per</p><div class="scelte ordi" role="group" aria-label="Ordina per">${[['parentela','Parentela'],['epoca','Epoca'],['continente','Continente'],['az','A–Z']].map(([k,t])=>`<button data-ord="${k}">${t}</button>`).join('')}</div><div id="elenco"></div><p class="nota">Prima la specie tipo, poi le altre che Paul mette nello stesso genere. Un genere trovato in più continenti compare in ciascuno.</p>`:''}
- ${g.alt?.length?`<h2>I generi nominati</h2>${chipE(g.alt)}<p class="nota">Solo quelli che il manuale nomina: l’atlante non comprende questo gruppo.</p>`:''}</div>`;attivaArg(D);pigre();if(nd&&gruppiSotto(nd).length){elenco(D,nd);mappaG(D,nd);document.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{ORDI=b.dataset.ord;elenco(D,nd)})}};
+ <div id="mappaG"></div>
+ ${g.alt?.length?`<h2>I generi nominati</h2>${chipE(g.alt)}<p class="nota">Solo quelli che il manuale nomina: l’atlante non comprende questo gruppo.</p>`:''}
+ <h2>Per approfondire</h2>${g.p.length?`<h3>Da leggere nel manuale</h3><ul class="ris">${g.p.map(x=>{const v=INDICE[x.split('.')[0]-1].v.find(y=>y[1]===x);return `<li><button data-par="${x}"><small>${x}</small>${v?v[2]:''}</button></li>`}).join('')}</ul>`:''}
+ ${g.a.length?`<details class="cap"><summary><b>Tutti i passaggi sul gruppo</b><em>${g.a.length}</em></summary><div class="dentroF">${perArg(D,g.a,'a')}</div></details>`:n==='Dinosauri'?'<p>Dei dinosauri in generale parla tutto il manuale. Apri un gruppo per trovare i suoi passaggi.</p>':''}
+ ${g.b.length?`<details class="cap"><summary><b>Passaggi sui singoli generi</b><em>${g.b.length}</em></summary><div class="dentroF">${perArg(D,g.b,'b')}</div></details>`:''}</div>`;attivaArg(D);pigre();if(nd&&gruppiSotto(nd).length){elenco(D,nd);MAPG=mappaG(D,nd);document.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{ORDI=b.dataset.ord;elenco(D,nd)})}};
 const pagGenere=(D,n)=>{const [pp,sp,al]=D.e[n]||[[],[],''],a=ATLANTE.find(x=>x[0].split(' ')[0]===n),r=RIT.find(x=>x.n===n),q=r?suDi(r).length:0;
  const gr=a?Object.values(D.g).find(g=>g.g.includes(a[7]))?.n:al,c=r&&(r.h?{h:`<figure><button class="foto" data-z="${r.img}" aria-label="Ingrandisci"><img data-f="${r.img}" class="pigra" alt="${n}"></button><figcaption><span class="cr">${r.cr}</span></figcaption></figure>${r.h}`}:LEZIONI[41].flatMap(t=>t.c).find(c=>c.t.replace(/<[^>]+>/g,'')===n));
  const fo=a&&a[4].split(', '),vic=fo&&fo.length>1?[...new Set(ATLANTE.filter(x=>x!==a&&x[4].split(', ').length>1&&x[4].split(',')[0]===fo[0]&&x[4].split(', ').at(-1)===fo.at(-1)).map(x=>x[0].split(' ')[0]))].filter(x=>x!==n):[];
- ELL={a:pp};
+ ELL={a:pp};const tx=D.tx[n]||[],am=D.ag[n],si=gr?sintesiDi(D,gr):[],hf=c&&c.h,ha=a||tx.length;
  app.innerHTML=testata(n==='Senza nome'?n:`<i>${n}</i>`,a?`<p>${a[1]}</p>`:'').replace('<h1>',TORNA_E)+`<div class="dentro pag enc">
- ${gr?`<p class="eti2">Fa parte di</p>${strada(gr,true)||chipG([gr])}`:''}
- ${a?`<dl class="dati2"><dt>Specie tipo</dt><dd><i>${a[0]}</i></dd><dt>Quando</dt><dd>${a[2]} ${a[3]}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd></dl>`:'<p class="nota">Non ha una riga nell’atlante. Qui trovi dove il manuale ne parla.</p>'}
- ${c?`<div class="teo">${c.h}</div>`:''}
- ${r?`<div class="stato"><p><b>${['Ancora da trovare','Incontrato','Conosciuto'][livello(r)]}</b>${livello(r)===1&&q?` · ${sapute(r)} di ${Math.min(3,q)} risposte giuste per conoscerlo`:livello(r)?'':' · si sblocca con una delle tappe qui sotto'}</p>${q?`<button class="bott" data-su="${n}">${Math.min(LUNGO(),q)===1?'Una domanda':Math.min(LUNGO(),q)+' domande'} su di lui</button>`:''}<details class="cap"><summary><b>Tappe che ne parlano</b><em>${r.tp.length}</em></summary><ul class="ind">${r.tp.map(id=>{const t=TAPPE.find(t=>t.id===id);return `<li><button data-t="${id}"><span>${t.l}</span>${t.t}</button></li>`}).join('')}</ul></details></div>`:''}
- <div id="extra"><p class="attesa">Apro mappe e musei…</p></div>
- ${sp.length?`<h2>${sp.length===1?'La specie':`Le specie: ${sp.length}`}</h2><p class="nota">Secondo Paul, 2024. Quando lui unisce generi diversi, il nome può cambiare.</p><ul class="ris pas">${sp.map(k=>{const [i,t]=D.sp[k],z=t.split(' · ');return `<li><button data-r="42,${i}"><span><b>${esc(z[0])}</b><br>${esc(z.slice(1).join(' · '))}</span></button></li>`}).join('')}</ul>`:''}
- ${pp.length?`<h2>Dove ne parla il manuale</h2>${perArg(D,pp,'a')}`:''}
- ${vic.length?`<h2>Stessa formazione</h2><p class="nota">Altri generi dell’atlante trovati nella stessa formazione. Non è detto che siano vissuti nello stesso momento.</p>${chipE(vic)}`:''}
- ${gr?`<h2>Come viveva?</h2><p>Per abitudini, nidi e difesa guarda la sintesi del gruppo.</p><button class="bott piano" data-eg="${gr}">Apri ${gr}</button>`:''}</div>`;
- if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>d.open=true);attivaArg(D);if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>riempiE(D,d));pigre();completa(D,n)};
+ ${gr?strada(gr,true)||chipG([gr]):''}
+ ${a?`<dl class="dati2"><dt>Quando</dt><dd>${a[2]} ${a[3].replace(/ ?†/,'')}${/· \d/.test(a[3])?' milioni di anni fa':''}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd><dt>Specie tipo</dt><dd><i>${a[0]}</i></dd></dl>`:'<p class="nota">Non ha una riga nell’atlante. Qui trovi dove il manuale ne parla.</p>'}
+ <nav class="indS" id="indS" aria-label="In questa scheda"></nav>
+ ${tx[0]||hf?`<h2 id="s-era">Com’era</h2>${hf?`<div class="teo">${tx[0]?(c.h.match(/<figure[\s\S]*?<\/figure>/g)||[]).join(''):c.h}</div>`:''}${tx[0]?`<p class="testo">${tx[0]}</p>`:''}`:''}
+ ${tx[1]||si.length?`<h2 id="s-vita">Come viveva</h2>${tx[1]?`<p class="testo">${tx[1]}</p>`:''}${si.length?`<details class="cap" ${tx[1]?'':'open'}><summary><b>Che cosa sappiamo dei suoi parenti</b><em>${si.length}</em></summary><ul class="sint">${si.map(([t,k,x,,,q])=>`<li><div><b>${t}</b><em class="c${k}">${CERTO[k]}</em></div><p>${x}</p>${q!==gr?`<p class="fo"><small>Vale per: ${q}</small></p>`:''}</li>`).join('')}</ul></details>`:''}`:''}
+ ${a?`<h2 id="s-dove">Dove viveva</h2>${am?`<p class="testo"><b>Ambiente:</b> ${am[0]}.${am[1]?' È quello ricostruito per altri animali della stessa formazione.':''}</p>`:''}<div id="mappeZ"><p class="attesa">Apro le mappe…</p></div>${vic.length?`<h3>Nella stessa formazione</h3><p class="nota">Non è detto che siano vissuti nello stesso momento.</p>${chipE(vic)}`:''}`:'<div id="mappeZ"></div>'}
+ ${tx[2]?`<h2 id="s-storia">Scoperta e studi</h2><p class="testo">${tx[2]}</p><p class="nota">I testi di questa scheda sono una sintesi da Jones (2024–2026), Paul (2024) e dagli studi sul genere.</p>`:''}
+ ${sp.length?`<h2 id="s-specie">${sp.length===1?'La specie':`Le specie: ${sp.length}`}</h2><ul class="speS">${sp.map(k=>{const z=D.sp[k][1].split(' · ');return `<li><b><i>${esc(z[0])}</i></b><p>${esc(z.slice(1).join(' · ')).replace(/([^.])$/,'$1.')}${D.as[k]?` Ambiente: ${D.as[k]}.`:''}</p></li>`}).join('')}</ul><p class="nota">Secondo Paul, 2024. Quando lui unisce generi diversi, il nome può cambiare.</p>`:''}
+ <div id="museiZ"></div>
+ <h2 id="s-altro">Per approfondire</h2>
+ ${pp.length?`<details class="cap" id="nelM"><summary><b>Dove ne parla il manuale</b><em>${pp.length}</em></summary><div class="dentroF">${perArg(D,pp,'a')}</div></details>`:''}
+ <div id="altroZ"></div>
+ ${r?`<details class="cap"><summary><b>Tappe che ne parlano</b><em>${r.tp.length}</em></summary><ul class="ind">${r.tp.map(id=>{const t=TAPPE.find(t=>t.id===id);return `<li><button data-t="${id}"><span>${t.l}</span>${t.t}</button></li>`}).join('')}</ul></details><div class="stato"><p><b>${['Ancora da trovare','Incontrato','Conosciuto'][livello(r)]}</b>${livello(r)===1&&q?` · ${sapute(r)} di ${Math.min(3,q)} risposte giuste per conoscerlo`:livello(r)?'':' · si sblocca con una delle tappe qui sopra'}</p>${q?`<button class="bott" data-su="${n}">${Math.min(LUNGO(),q)===1?'Una domanda':Math.min(LUNGO(),q)+' domande'} su di lui</button>`:''}</div>`:''}</div>`;
+ sommario();attivaArg(D);if(pp.length<8)document.querySelectorAll('[data-arg]').forEach(d=>{d.open=true;riempiE(D,d)});pigre();completa(D,n)};
+/* le voci del gruppo; se sono poche, si aggiungono quelle del gruppo più grande */
+const sintesiDi=(D,g)=>{const o=[],t=new Set();for(let q=g,k=0;q&&D.g[q]&&k<4;q=D.g[q].su,k++){if(k&&o.length>=3&&t.has('Cibo'))break;D.g[q].s.forEach(x=>{if(!t.has(x[0])&&q!=='Dinosauri'){t.add(x[0]);o.push([...x,q])}})}return o};
+const sommario=()=>{const z=$('#indS');if(z)z.innerHTML=[['s-era','Com’era'],['s-vita','Come viveva'],['s-dove','Dove viveva'],['s-storia','Scoperta'],['s-specie','Specie'],['s-mus','Musei'],['s-altro','Approfondire']].filter(x=>$('#'+x[0])).map(([i,t])=>`<button data-ancora="${i}">${t}</button>`).join('')};
 const casaE=D=>{const V=Object.values(D.g).filter(g=>g.vic),T=Object.keys(D.e),lett=[...new Set(T.map(x=>x[0]))];
  app.innerHTML=testata('Enciclopedia',`<p>${Object.keys(D.g).length} gruppi, ${T.length-1} generi, ${D.p.length.toLocaleString('it-IT')} passaggi del manuale.</p><input class="cerca" id="cercaE" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca un gruppo o un genere" placeholder="Un gruppo o un genere">`).replace('<h1>',TORNA_E)+`<div class="dentro pag enc"><div id="trovE"></div><div id="tuttoE"><h2>L’albero dei gruppi</h2><p class="nota">Tocca + per scendere di un livello, il nome per aprire la pagina.</p><button class="gett" data-tuttie="1"></button><ul class="alberoE" id="alberoE"></ul><p class="nota">È lo schema classico, semplificato. La posizione di alcuni gruppi è discussa: ne parla il <button class="vaipar" data-par="4.16">${ICO.libro}4.16</button></p><h2>Vicini, ma non dinosauri</h2><ul class="gruE">${V.map(g=>`<li style="--l:0"><button data-eg="${g.n}"><b>${g.n}</b></button></li>`).join('')}</ul><h2>I generi dalla A alla Z</h2>${lett.map(x=>{const l=T.filter(y=>y[0]===x);return `<details class="cap let" data-let="${x}"><summary><b>${x}</b><em>${l.length}</em></summary><div></div></details>`}).join('')}</div></div>`;alberoE();
  document.querySelectorAll('[data-let]').forEach(d=>{const k=d.dataset.let,u=d.lastElementChild,m=()=>{if(!u.innerHTML)u.innerHTML=chipE(T.filter(y=>y[0]===k))};if(LE.has(k)){d.open=true;m()}d.ontoggle=()=>{if(d.open){LE.add(k);m()}else LE.delete(k)}});
@@ -418,10 +426,11 @@ const pagE=async()=>{const io=EN.at(-1),y=POI;POI=0;if(!ENC)app.innerHTML=testat
  let D;try{D=await enc()}catch{if(document.body.dataset.v==='enc')app.innerHTML=testata('Enciclopedia').replace('<h1>',TORNA_E)+'<div class="dentro pag"><p>Non riesco ad aprirla. Controlla la connessione e riprova.</p></div>';return}
  if(document.body.dataset.v!=='enc'||EN.at(-1)!==io)return;
  if(!io)casaE(D);else if(io.t==='g')pagGruppo(D,io.n);else{POY=y;pagGenere(D,io.n)}
- if(io?.ap)io.ap.forEach(k=>{const d=document.querySelector(`[data-arg="${k[0]}"]`);if(d){d.open=true;riempiE(D,d,k[1])}});
- scrollTo(0,y)};
+ if(io?.ap)io.ap.forEach(k=>{const d=document.querySelector(`[data-arg="${k[0]}"]`);if(d){d.open=true;d.parentElement.closest('details')?.setAttribute('open','');riempiE(D,d,k[1])}});riapri(io);
+ if(y&&io?.t==='g'){await MAPG;if(EN.at(-1)!==io)return}scrollTo(0,y)};
+const riapri=io=>io?.fu?.forEach(t=>document.querySelectorAll('.enc summary').forEach(x=>{if(x.textContent===t)x.parentElement.open=true}));
 const tornaE=()=>{POI=RE.y;vai('enc')};
-const lasciaE=()=>{const e=EN.at(-1);if(e)e.ap=[...document.querySelectorAll('[data-arg][open]')].map(d=>[d.dataset.arg,!d.querySelector('[data-tutti]')])};
+const lasciaE=()=>{const e=EN.at(-1);if(e)e.ap=[...document.querySelectorAll('[data-arg][open]')].map(d=>[d.dataset.arg,!d.querySelector('[data-tutti]')]);if(e)e.fu=[...document.querySelectorAll('.enc details[open]:not([data-arg]):not([data-lis])>summary')].map(x=>x.textContent)};
 /* ---------- pagine della barra ---------- */
 const testata=(t,d='')=>`<header class="pagt"><div class="dentro"><h1>${t}</h1>${d}</div></header>`;
 const VISTE={
@@ -607,7 +616,7 @@ const AZ={
 };
 document.addEventListener('click',e=>{
  if(e.target===sopra){chiudi();return}
- const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg],[data-vo],[data-evi],[data-ev],[data-sn],[data-tn],[data-vn],[data-voz],[data-eg],[data-es],[data-tutti],[data-apre],[data-tuttie]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
+ const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg],[data-vo],[data-evi],[data-ev],[data-sn],[data-tn],[data-vn],[data-voz],[data-eg],[data-es],[data-tutti],[data-apre],[data-tuttie],[data-ancora]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
  if(d.a!=='torna'&&!d.v&&(d.vai||d.c||d.t||d.r)){salto=null;$('#torna')?.remove()}
  if(d.a)AZ[d.a](b);else if(d.g)parola(d.g);else if(d.n)nota(d.n);else if(d.z)visore(d.z,figureVicine(b));
  else if(d.y)video(d.y);
@@ -628,6 +637,7 @@ document.addEventListener('click',e=>{
  else if(d.eg)apriE('g',d.eg);else if(d.es)apriE('s',d.es);
  else if(d.tutti)enc().then(D=>riempiE(D,b.closest('[data-arg]'),true));
  else if(d.an)scheda(d.an);
+ else if(d.ancora){$('#'+d.ancora).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  else if(d.su){const r=RIT.find(x=>x.n===d.su);sessione(d.su,suDi(r),null)}
  else if(d.ge)genere(+d.ge);
  else if(d.par)paragrafo(d.par);
