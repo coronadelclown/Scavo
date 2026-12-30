@@ -1,7 +1,7 @@
 'use strict';
 {
 /* ---------- progressi ---------- */
-const CH='scavo-1',VUOTO={fatte:{},carte:{},giorni:[],punti:0};
+const CH='scavo-1',VUOTO={fatte:{},carte:{},giorni:[],punti:0,prove:{},salt:{}};
 let P;
 const leggi=()=>{try{return Object.assign({},VUOTO,JSON.parse(localStorage.getItem(CH)||'{}'))}catch{return {...VUOTO}}};
 const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(P))}catch{}};
@@ -10,11 +10,11 @@ const giorno=(d=0)=>{const t=new Date();t.setDate(t.getDate()+d);return `${t.get
 const serie=()=>{let n=0,d=P.giorni.includes(giorno())?0:-1;while(P.giorni.includes(giorno(d))){n++;d--}return n};
 /* Ripasso a distanza: ogni risposta giusta allontana la domanda, un errore la riporta a domani */
 const PAUSE=[1,3,7,16,35,90];
-const segna=(id,ok)=>{const c=P.carte[id]||{b:-1};c.b=ok?Math.min(c.b+1,PAUSE.length-1):0;c.q=giorno(PAUSE[c.b]);P.carte[id]=c};
+const segna=(id,ok)=>{const c=P.carte[id]||{b:-1};c.b=ok?Math.min(c.b+1,PAUSE.length-1):0;c.q=giorno(PAUSE[c.b]);c.d=giorno();c.k=+ok;c.v=(c.v||0)+1;if(!ok)c.e=(c.e||0)+1;P.carte[id]=c};
 /* ---------- dati ---------- */
 const TAPPE=[],DOMANDE={};
 const impronta=x=>{let h=5381;for(const c of x)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
-for(const l in LEZIONI){LEZIONI[l].sort((a,b)=>(a.liv||1)-(b.liv||1));for(const t of LEZIONI[l]){t.l=+l;t.nd=t.s.filter(s=>s.k!=='video').length;TAPPE.push(t);t.s.forEach(s=>{s.id0=t.l+'.'+impronta(s.k+(s.q||s.t)+(s.q==='Chi è?'?s.img:'')+(s.u||''));if(s.k!=='video')DOMANDE[s.id0]=s})}}
+for(const l in LEZIONI){LEZIONI[l].sort((a,b)=>(a.liv||1)-(b.liv||1));for(const t of LEZIONI[l]){t.l=+l;t.nd=t.s.filter(s=>s.k!=='video').length;TAPPE.push(t);t.s.forEach(s=>{s.l=t.l;s.tp=t;s.id0=t.l+'.'+impronta(s.k+(s.q||s.t)+(s.q==='Chi è?'?s.img:'')+(s.k==='galleria'?s.o[0]:'')+(s.u||''));if(s.k!=='video')DOMANDE[s.id0]=s})}}
 /* -1 = solo teoria letta */
 const fatta=t=>P.fatte[t.id]!==undefined&&(P.fatte[t.id]>=0||!t.nd);
 const daRipassare=()=>Object.keys(P.carte).filter(i=>DOMANDE[i]&&P.carte[i].q<=giorno()).sort((a,b)=>P.carte[a].b-P.carte[b].b);
@@ -33,10 +33,15 @@ dx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" 
 giro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg>',
 lente:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>',
 uomo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>',
+penna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>',
 segno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>',
 righe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
 film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
 giu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>',
+occhio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+ore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 3v18M5 6h12M5 12h7M5 18h15"/></svg>',
+ramo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14L4 4M12 14l8-10M8 9l3-5"/></svg>',
+carte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>',
 play:'<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#c4532f"/><path d="M29 22l22 14-22 14z" fill="#fff"/></svg>'};
 /* Il piccione guida */
 const PICCIONE=(giu='')=>`<svg viewBox="0 0 200 210" role="img" aria-label="Il piccione che fa da guida">
@@ -56,7 +61,7 @@ const FOSSILI=[
 const urlFig={};
 const figura=n=>urlFig[n]??=(window.APRI_FIGURA?window.APRI_FIGURA(n):Promise.resolve(`img/${n}.webp`)).catch(e=>{delete urlFig[n];throw e});
 const mettiFig=i=>figura(i.dataset.f).then(u=>{i.src=u}).catch(()=>{i.alt='Figura non disponibile senza connessione'});
-const riempi=()=>document.querySelectorAll('img[data-f]:not([src])').forEach(i=>i.closest('#libro')||mettiFig(i));
+const riempi=()=>document.querySelectorAll('img[data-f]:not([src])').forEach(i=>i.closest('#libro')||i.classList.contains('pigra')||mettiFig(i));
 new MutationObserver(riempi).observe(document.body,{childList:true,subtree:true});
 /* ---------- glossario nei testi ---------- */
 const RADICI=GLOSSARIO.filter(g=>g[0].length>4&&!/,/.test(g[0])&&!['Specie','Genere','Matrice','Popolazione','Seno','Nodo','Pista','Placca','Orbita','Smalto','Formazione','Dorsale','Canoro','Falcata','Sterno','Newton','Cinetica','Cinematica','Pneumatico'].includes(g[0])).map(([t,d],i)=>({t,d,r:new RegExp('(^|[^\\p{L}])('+t.replace(/[aeio]$/,'')+(/[aeio]$/.test(t)?'[aeio]':'')+')(?![\\p{L}])','iu')})).sort((a,b)=>b.t.length-a.t.length);
@@ -76,10 +81,10 @@ let G=null;
 /* ---------- viste, barra in basso, tasto indietro del telefono ---------- */
 const IN_APP=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Sezioni');
-nav.innerHTML=[['percorso','Percorso',ICO.osso],['manuale','Manuale',ICO.libro],['ripasso','Ripasso',ICO.giro],['cerca','Cerca',ICO.lente],['tu','Tu',ICO.uomo]].map(([v,t,i])=>`<button data-vai="${v}">${i}<span>${t}</span></button>`).join('');
+nav.innerHTML=[['percorso','Percorso',ICO.osso],['manuale','Manuale',ICO.libro],['ripasso','Ripasso',ICO.giro],['cerca','Esplora',ICO.lente],['tu','Tu',ICO.uomo]].map(([v,t,i])=>`<button data-vai="${v}">${i}<span>${t}</span></button>`).join('');
 app.after(nav);
 let ricordo=null;
-const vista=v=>{document.body.dataset.v=v;nav.querySelectorAll('button').forEach(b=>b.dataset.vai===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+const vista=v=>{document.body.dataset.v=v;nav.querySelectorAll('button').forEach(b=>b.dataset.vai===(['tempo','albero','raccolta'].includes(v)?'cerca':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const r=daRipassare().length,b=nav.querySelector('[data-vai=ripasso]');r?b.dataset.num=r>99?'99+':r:delete b.dataset.num};
 const vai=v=>{if(document.body.dataset.v==='percorso')ricorda();G=null;fermaLettura();VISTE[v]();vista(v);if(v==='percorso'&&ricordo)scrollTo(0,ricordo.y);else scrollTo(0,0)};
 const ricorda=()=>{ricordo={y:scrollY,a:[...document.querySelectorAll('.lez[open]')].map(d=>d.dataset.l)}};
@@ -87,7 +92,7 @@ const ricorda=()=>{ricordo={y:scrollY,a:[...document.querySelectorAll('.lez[open
 let guardia=false,ignora=false;history.scrollRestoration='manual';
 const profondo=()=>sopra.firstChild||document.body.dataset.v!=='percorso';
 const sorveglia=()=>{if(profondo()&&!guardia){history.pushState({g:1},'');guardia=true}else if(!profondo()&&guardia){guardia=false;ignora=true;history.back()}};
-addEventListener('popstate',()=>{if(ignora){ignora=false;return}guardia=false;if(sopra.firstChild)chiudi();else if(document.body.dataset.v==='leggi')vai('manuale');else vai('percorso');sorveglia()});
+addEventListener('popstate',()=>{if(ignora){ignora=false;return}guardia=false;if(sopra.firstChild)chiudi();else if(document.body.dataset.v==='leggi')vai('manuale');else if(['tempo','albero','raccolta'].includes(document.body.dataset.v))vai('cerca');else vai('percorso');sorveglia()});
 /* ---------- aspetto ---------- */
 const AS=Object.assign({tema:'auto',zoom:1,grazie:0},(()=>{try{return JSON.parse(localStorage.getItem('scavo-aspetto')||'{}')}catch{return {}}})());
 const vesti=()=>{const r=document.documentElement;AS.tema==='auto'?delete r.dataset.theme:r.dataset.theme={chiaro:'light',scuro:'dark',seppia:'seppia'}[AS.tema];
@@ -174,6 +179,84 @@ const aspetto=()=>{apri(`<div class="foglio" role="dialog" aria-label="Aspetto d
 /* ricerca in tutto il testo: i capitoli si aprono una volta sola */
 let TESTO=null;
 const testo=avv=>TESTO??=(async()=>{const o=[];let k=0;for(const c of INDICE){if(c.n===43)continue;const d=document.createElement('template');d.innerHTML=await cap(c.n);let s=c.t;blocchi(d.content).forEach((e,i)=>{const v=e.id&&c.v.find(x=>x[0]===e.id),t=(e.tagName==='TR'?[...e.cells].map(x=>x.textContent).filter(x=>x!=='→').join(' · '):v?v[2]:e.textContent).replace(/\s+/g,' ').trim();if(v||/^H[23]$/.test(e.tagName))s=(v&&v[1]?v[1]+' ':'')+t;if(t)o.push([c.n,i,s,t,liscia(t)])});avv&&avv(++k)}return o})().catch(e=>{TESTO=null;throw e});
+/* ---------- sessioni di ripasso ---------- */
+const viste=()=>Object.keys(P.carte).filter(i=>DOMANDE[i]);
+const sbagliata=i=>P.carte[i].k===0;
+const conFigura=i=>!!(DOMANDE[i].img||DOMANDE[i].k==='galleria');
+const LUNGO=()=>AS.dur||10;
+const debole=(a,b)=>(P.carte[a].k??1)-(P.carte[b].k??1)||P.carte[a].b-P.carte[b].b||(P.carte[a].q<P.carte[b].q?-1:1);
+const sessione=(tit,ids,ordine=debole)=>{const v=(ordine?[...ids].sort(ordine):mischia(ids)).slice(0,LUNGO());v.length&&avvia(tit,mischia(v).map(i=>DOMANDE[i]))};
+/* per lezione: domande viste, risposte date, errori */
+const bilancio=()=>{const B={};for(const i of viste()){const c=P.carte[i],l=DOMANDE[i].l,b=B[l]??={l,ids:[],v:0,e:0,s:0};b.ids.push(i);b.v+=c.v||0;b.e+=c.e||0;if(c.k===0)b.s++}return B};
+const nomeL=l=>INDICE[l-1].t;
+const lineaL=(b,t)=>{const g=b.v?Math.round(100*(1-b.e/b.v)):null;return `<li><button data-rl="${b.l}"><span>${b.l}</span><span><b>${nomeL(b.l)}</b><small>${t||`${b.ids.length} ${b.ids.length===1?'domanda vista':'domande viste'}`}${g===null?'':` · ${g}% giuste`}</small></span><i><u style="width:${g??0}%"></u></i></button></li>`};
+/* ---------- prove ---------- */
+const VALE=(l,k)=>LEZIONI[l].flatMap(t=>t.s.filter(s=>!['video','aperta'].includes(s.k)&&(k>1||(t.liv||1)<3)));
+const pesca=(lez,n)=>{const M=lez.map(l=>mischia(VALE(l,1))).map((a,i)=>a.length>5?a:mischia(VALE(lez[i],2)));const o=[];let lenti=0,fig=0;
+ for(let g=0;o.length<n&&g<60;g++)for(const m of mischia(M)){if(o.length>=n)break;const vuoleFig=fig<n/4,lento=s=>['coppie','smista','ordina'].includes(s.k);let i=vuoleFig?m.findIndex(s=>s.img||s.k==='galleria'):-1;if(i<0)i=m.findIndex(s=>!lento(s)||lenti<n/5);if(i<0)continue;const [s]=m.splice(i,1);if(lento(s))lenti++;if(s.img||s.k==='galleria')fig++;o.push(s)}
+ return mischia(o)};
+const PROVE=k=>k[0]==='s'?{nome:PERCORSO[+k.slice(1)][0],lez:PERCORSO[+k.slice(1)][1].map(x=>x[0]).filter(l=>LEZIONI[l]),n:20,basta:27}:{nome:nomeL(+k.slice(1)),lez:[+k.slice(1)],n:15,basta:24};
+const dettoVoto=v=>v>30?'30 e lode':v+'/30';
+const apriProva=k=>{const p=PROVE(k),v=P.prove[k];apri(`<div class="foglio" role="dialog" aria-label="Prova"><div class="dentro"><p class="eti">${k[0]==='s'?'Prova della sezione':'Prova della lezione'}</p><h2>${p.nome}</h2><ul class="regole"><li>${p.n} domande miste, anche sulle figure.</li><li>Voto in trentesimi: si passa con 18.</li><li>Alla fine trovi i paragrafi da rileggere.</li><li>Da ${p.basta} in su puoi segnare come fatte le tappe che mancano.</li></ul>${v?`<p>Il tuo voto migliore: <b>${dettoVoto(v.v)}</b>, il ${v.g.slice(8)}/${v.g.slice(5,7)}.</p>`:''}<button class="bott" data-via="${k}">Comincia la prova</button><button class="bott piano" style="margin-top:10px" data-a="chiudi">Non ora</button></div></div>`)};
+const fineProva=()=>{const {k,p}=G.prova,ok=G.primi,n=G.dom,v=ok===n?31:Math.round(30*ok/n),pre=P.prove[k];
+ if(!pre||v>=pre.v)P.prove[k]={v,g:giorno()};P.punti+=ok*10;if(!P.giorni.includes(giorno()))P.giorni.push(giorno());salva();
+ const T=new Map();for(const s of G.err)T.set(s.tp,(T.get(s.tp)||0)+1);const man=p.lez.flatMap(l=>LEZIONI[l]).filter(t=>!fatta(t)).length;
+ app.innerHTML=`<div class="dentro fine">${PICCIONE()}<p class="eti" style="margin-top:14px">${p.nome}</p><h2 class="voto">${dettoVoto(v)}</h2><p>${v>=30?'Meglio di così non si può.':v>=p.basta?'La padroneggi.':v>=18?'Prova superata. Qualcosa si può ancora sistemare.':'Non ancora. Rileggi i paragrafi qui sotto e riprova.'}</p>
+ <div class="conti"><div><b>${ok}/${n}</b>giuste</div><div><b>+${ok*10}</b>punti</div><div><b>${P.prove[k].v>30?'30L':P.prove[k].v}</b>il migliore</div></div></div>
+ <div class="dentro pag" style="padding-top:0">${T.size?`<h2>Da rileggere</h2><ul class="capi rile">${[...T].sort((a,b)=>b[1]-a[1]).map(([t,e])=>{const pg=[...new Set(t.c.map(c=>c.n).filter(Boolean))],vv=pg.map(x=>INDICE[t.l-1].v.find(y=>y[1]===x)).filter(Boolean)[0];return `<li><button ${vv?`data-v="${vv[0]}"`:`data-c="${t.l}"`}><span>${t.l}</span><span><b>${t.t}</b><small>${pg.length?'Paragrafo '+pg.slice(0,3).join(', '):'Capitolo '+t.l} · ${e} ${e===1?'errore':'errori'}</small></span><i></i></button></li>`}).join('')}</ul><p class="nota">Le domande sbagliate tornano domani nel ripasso.</p>`:''}
+ ${v>=p.basta&&man?`<button class="bott" data-salta="${k}">Segna come fatte le ${man} tappe che mancano</button>`:''}<button class="bott ${v>=p.basta&&man?'piano':''}" style="margin-top:10px" data-a="casa">Torna al percorso</button><button class="bott piano" style="margin-top:10px" data-pr="${k}">Rifai la prova</button></div>`;scrollTo(0,0);G=null};
+/* ---------- raccolta ---------- */
+let OSP=null;const pigre=()=>{OSP&&OSP.disconnect();OSP=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){OSP.unobserve(e.target);mettiFig(e.target)}}),{rootMargin:'400px 0px'});document.querySelectorAll('.pigra').forEach(i=>OSP.observe(i))};
+const RIT=RACCOLTA.map(([n,img,tp,h,cr,lib])=>({n,img,tp,h,cr,lib,r:new RegExp(n==='Tyrannosaurus'?'Tyrannosaurus|T\\. rex':`\\b${n}\\b`)}));
+let TXT=null;const suDi=r=>{TXT??=Object.entries(DOMANDE).map(([i,s])=>[i,JSON.stringify([s.q,s.o,s.c,s.v,s.p])]);return r.ids??=TXT.filter(x=>r.r.test(x[1])||DOMANDE[x[0]].img===r.img).map(x=>x[0])};
+const sapute=r=>suDi(r).filter(i=>P.carte[i]&&(P.carte[i].k??+(P.carte[i].b>0))).length;
+const livello=r=>!r.tp.some(id=>P.fatte[id]!==undefined)?0:suDi(r).length&&sapute(r)>=Math.min(3,suDi(r).length)?2:1;
+const inBreve=n=>{const a=ATLANTE.find(a=>a[0].split(' ')[0]===n);return a?`<p>${a[1].split(' · ')[0]}</p><p><b>${a[2]} ${a[3]}</b> · ${a[4]} · ${a[5]}<br>${a[7]}</p>`:''};
+const scheda=n=>{const r=RIT.find(x=>x.n===n),l=livello(r),c=r.h?{h:`<figure><button class="foto" data-z="${r.img}" aria-label="Ingrandisci"><img data-f="${r.img}" alt="${n}"></button><figcaption><span class="cr">${r.cr}</span></figcaption></figure>${inBreve(n)}${r.h}`}:LEZIONI[41].flatMap(t=>t.c).find(c=>c.t.replace(/<[^>]+>/g,'')===n),s=sapute(r),q=suDi(r).length;
+ if(!l){const t=TAPPE.find(t=>r.tp.includes(t.id));return apri(`<div class="foglio" role="dialog" aria-label="Animale da trovare"><div class="dentro"><h2>Ancora da trovare</h2><p>Questo animale è sepolto nella lezione ${t.l}, nella tappa «${t.t}».</p><button class="bott" data-t="${t.id}">Vai alla tappa</button><button class="bott piano" style="margin-top:10px" data-a="chiudi">Chiudi</button></div></div>`)}
+ apri(`<div class="foglio alto" role="dialog" aria-label="${n}"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto"><i>${n}</i></h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div><p class="eti">${l===2?'Conosciuto':q?`Incontrato · ${s} di ${Math.min(3,q)} risposte giuste per conoscerlo`:'Incontrato'}</p><div class="teo">${c.h}</div>${q?`<button class="bott" data-su="${n}">${Math.min(LUNGO(),q)===1?'Una domanda':Math.min(LUNGO(),q)+' domande'} su di lui</button>`:''}<h3>Dove se ne parla</h3><ul class="ind">${r.tp.slice(0,12).map(id=>{const t=TAPPE.find(t=>t.id===id);return `<li><button data-t="${id}"><span>${t.l}</span>${t.t}</button></li>`}).join('')}</ul></div></div>`)};
+/* ---------- tempo ---------- */
+const PER={tri:'Triassico',giu:'Giurassico',cre:'Cretaceo'};
+const nPiano=x=>PIANI.findIndex(p=>p[0]===x);
+const DATE=ATLANTE.map(a=>{const m=a[3].split(' · ')[0].split(/[–-]/).map(x=>nPiano(x.trim()));return m.some(x=>x<0)?null:[m[0],m[m.length-1]]});
+let GRT='';
+const nelPiano=(k,g=GRT)=>ATLANTE.map((a,i)=>i).filter(i=>DATE[i]&&DATE[i][0]<=k&&DATE[i][1]>=k&&(!g||ATLANTE[i][7]===g));
+const ma=x=>String(x).replace('.',',');
+const tempo=()=>{const N=PIANI.map((_,k)=>nelPiano(k).length),mx=Math.max(1,...N),gr=[...new Set(ATLANTE.map(a=>a[7]))];
+ const ev=EVENTI.map(e=>[...e]);let h='',per='';
+ const evento=e=>`<button class="ev" data-par="${e[2]}"><b>${e[0]}</b><span>${e[1]}</span></button>`;
+ PIANI.forEach((p,k)=>{while(ev.length&&ev[0][0]>=p[2])h+=evento(ev.shift());
+  if(p[1]!==per){per=p[1];const v=PIANI.filter(x=>x[1]===per);h+=`<h2 class="per ${per}">${PER[per]}<small>${ma(v[0][2])}–${ma(v.at(-1)[3])} milioni di anni fa</small></h2>`}
+  const dentro=[];while(ev.length&&ev[0][0]>p[3])dentro.push(ev.shift());
+  h+=`<details class="piano ${p[1]}" data-pi="${k}" style="--h:${Math.round(Math.max(52,(p[2]-p[3])*5))}px"><summary ${N[k]?'':'aria-disabled="true"'}><span><b>${p[0]}</b><small>${ma(p[2])}–${ma(p[3])}</small></span><i><u style="width:${100*N[k]/mx}%"></u></i><em>${N[k]||'–'}</em></summary><div class="chi"></div></details>`+dentro.map(evento).join('')});
+ h+=ev.map(evento).join('');
+ app.innerHTML=testata('Linea del tempo',`<p>Più un piano è alto, più è durato. La barra conta i generi dell’atlante.</p><label class="sel"><span>Mostra</span><select id="gruppo"><option value="">Tutti i gruppi</option>${gr.map(g=>`<option ${g===GRT?'selected':''}>${g}</option>`).join('')}</select></label>`).replace('<h1>',INDIETRO)+`<div class="dentro pag tempo">${h}<p class="nota">I generi con un’età generica, come «Cretaceo superiore», non compaiono: ${DATE.filter((d,i)=>!d&&(!GRT||ATLANTE[i][7]===GRT)).length}. Le date sono quelle della tavola 43.2; i conti dipendono anche da quante rocce di quell’età sono state scavate.</p></div>`;
+ $('#gruppo').onchange=e=>{GRT=e.target.value;const y=scrollY;tempo();scrollTo(0,y)};
+ document.querySelectorAll('.piano[data-pi]').forEach(d=>d.ontoggle=()=>{const c=d.querySelector('.chi');if(!d.open||c.innerHTML)return;const G2={};nelPiano(+d.dataset.pi).forEach(i=>(G2[ATLANTE[i][7]]??=[]).push(i));c.innerHTML=Object.entries(G2).map(([g,l])=>`<p><b>${g}</b>${generi(l)}</p>`).join('')||'<p>Nessun genere dell’atlante.</p>'})};
+const generi=l=>`<span class="gen2">${l.map(i=>`<button data-ge="${i}"><i>${ATLANTE[i][0].split(' ')[0]}</i></button>`).join('')}</span>`;
+const genere=i=>{const a=ATLANTE[i],n=a[0].split(' ')[0],r=RIT.find(x=>x.n===n);apri(`<div class="foglio" role="dialog" aria-label="${n}"><div class="dentro"><h2><i>${a[0]}</i></h2><p>${a[1]}</p><dl><dt>Quando</dt><dd>${a[2]} ${a[3]}</dd><dt>Dove</dt><dd>${a[4]}</dd><dt>Taglia</dt><dd>${a[5]}</dd><dt>Resti</dt><dd>${a[6]}</dd><dt>Gruppo</dt><dd>${a[7]}</dd></dl>${r&&livello(r)?`<button class="bott" data-an="${n}">Apri la sua scheda</button>`:''}<button class="bott piano" style="margin-top:10px" data-cg="${n}">Cerca ${n} nel manuale</button></div></div>`)};
+/* ---------- albero ---------- */
+const INDIETRO=`<button class="x torna" data-vai="cerca" aria-label="Torna a Esplora">${ICO.sx}</button><h1>`;
+const conta=n=>ATLANTE.reduce((s,a)=>s+n[2].includes(a[7]),0)+n[3].reduce((s,x)=>s+conta(x),0);
+const arco=n=>{const g=[];(function f(x){g.push(...x[2]);x[3].forEach(f)})(n);let a=99,z=-1;ATLANTE.forEach((x,i)=>{if(DATE[i]&&g.includes(x[7])){a=Math.min(a,DATE[i][0]);z=Math.max(z,DATE[i][1])}});return z<0?'':a===z?PIANI[a][0]:`${PIANI[a][0]}–${PIANI[z][0]}`};
+const ramo=(n,liv)=>`<details class="ramo" ${liv<2?'open':''}><summary><b>${n[0]}</b><em>${n[0]==='Uccelli'?'vivi':conta(n)}</em></summary><div class="info"><p>${n[1]}</p><p class="quando">${arco(n)}</p><p>${n[4].map(x=>`<button class="vaipar" data-par="${x}">${ICO.libro}${x}</button>`).join('')}</p>${n[2].map(g=>`<details class="gg"><summary>${n[2].length>1||g!==n[0]?g:'I generi'}<em>${ATLANTE.filter(a=>a[7]===g).length}</em></summary>${generi(ATLANTE.map((a,i)=>i).filter(i=>ATLANTE[i][7]===g))}</details>`).join('')}</div>${n[3].length?`<div class="figli">${n[3].map(x=>ramo(x,liv+1)).join('')}</div>`:''}</details>`;
+const paragrafo=x=>{const n=+x.split('.')[0],v=INDICE[n-1].v.find(y=>y[1]===x);while(sopra.firstChild)chiudi();leggi_(n,v?{id:v[0]}:{i:0})};
+/* ---------- salvataggio ---------- */
+const CUSTODIA=()=>JSON.stringify({app:'dinosauria',data:giorno(),...P,libro:LB});
+const giorniDa=g=>g?Math.round((new Date(giorno())-new Date(g))/864e5):null;
+const serveSalvare=()=>Object.keys(P.fatte).length>2&&(giorniDa(AS.salvato)??99)>=7;
+const statoSalva=()=>{const d=giorniDa(AS.salvato);return d===null?'Non hai ancora salvato una copia.':d===0?'Ultima copia salvata oggi.':`Ultima copia salvata ${d===1?'ieri':d+' giorni fa'}.`};
+const dataC=c=>c.d||(()=>{const t=new Date(c.q+'T12:00');t.setDate(t.getDate()-PAUSE[c.b]);return t.toISOString().slice(0,10)})();
+/* unisce, non sostituisce: per ogni domanda vale la risposta più recente */
+const unisci=d=>{const D=/^\d{4}-\d\d-\d\d$/;if(!d||typeof d.fatte!=='object'||!Array.isArray(d.giorni)||typeof d.carte!=='object')throw 0;
+ for(const t of TAPPE)if(+d.fatte[t.id]>=-1)P.fatte[t.id]=Math.max(P.fatte[t.id]??-1,Math.min(100,+d.fatte[t.id]));
+ for(const t of TAPPE)if(d.salt?.[t.id])P.salt[t.id]=1;
+ for(const i in DOMANDE){const c=d.carte[i];if(!c||!D.test(c.q))continue;const n={b:Math.max(0,Math.min(5,+c.b||0)),q:c.q};for(const k of 've')if(+c[k]>=0)n[k]=+c[k];if(c.k===0||c.k===1)n.k=c.k;if(D.test(c.d))n.d=c.d;const m=P.carte[i];if(!m||dataC(n)>dataC(m))P.carte[i]=n}
+ for(const k in d.prove||{}){const v=d.prove[k];if(/^[sl]\d+$/.test(k)&&+v?.v>=0&&D.test(v.g)&&(!P.prove[k]||+v.v>P.prove[k].v))P.prove[k]={v:Math.min(31,+v.v),g:v.g}}
+ P.giorni=[...new Set([...P.giorni,...d.giorni.filter(g=>D.test(g))])].sort();P.punti=Math.max(P.punti,+d.punti||0);salva();
+ const l=d.libro;if(l&&typeof l==='object'){for(const c of INDICE){const n=c.n;if(l.pos?.[n]>=0&&!(quota(n)>(+l.mass?.[n]||0)))LB.pos[n]=+l.pos[n]||0;if(l.mass?.[n]>=0)LB.mass[n]=Math.max(quota(n),Math.min(1,+l.mass[n]||0))}
+ if(!LB.ult&&Array.isArray(l.ult)&&INDICE[l.ult[0]-1])LB.ult=[+l.ult[0],+l.ult[1]||0];if(Array.isArray(l.segni))for(const x of l.segni){const c=INDICE[x.c-1],v=c&&c.v.find(y=>y[0]===x.h);if(c&&!LB.segni.some(y=>y.c===x.c&&y.h===(v?v[0]:'')))LB.segni.push({c:+x.c,h:v?v[0]:'',i:+x.i||0,t:v?v[2]:c.t})}salvaLB()}};
+const accolto=()=>{ricordo=null;apri(`<div class="foglio" role="dialog" aria-label="Progressi caricati"><div class="dentro"><h2>Progressi uniti</h2><p>Ora hai ${TAPPE.filter(fatta).length} tappe fatte e ${viste().length} domande viste.</p><button class="bott" data-vai="percorso">Vai al percorso</button></div></div>`)};
 /* ---------- pagine della barra ---------- */
 const testata=(t,d='')=>`<header class="pagt"><div class="dentro"><h1>${t}</h1>${d}</div></header>`;
 const VISTE={
@@ -182,17 +265,26 @@ const VISTE={
   app.innerHTML=testata('Il manuale',`<p>${INDICE.length} capitoli, 808 figure. Letto finora: ${Math.round(totale()*100)}%</p>`)+`<div class="dentro pag">${c?`<button class="riprendi" data-riprendi="1"><small>Riprendi da qui</small><b>${c.n}. ${c.t}</b><i><u style="width:${quota(c.n)*100}%"></u></i></button>`:`<button class="bott" data-c="1">Comincia dal capitolo 1</button>`}
   <div class="scelte due2"><button data-a="cercaLibro">${ICO.lente}Cerca nel testo</button><button data-a="indice">${ICO.righe}Indice e segnalibri</button><button data-a="tuttiVideo">${ICO.film}Tutti i video</button></div>
   ${[...PERCORSO.map(([n,l])=>[n,l.map(x=>x[0])]),['Consultazione',[43]]].map(([nome,ll])=>`<h2>${nome}</h2><ul class="capi">${ll.map(n=>{const c=INDICE[n-1];return `<li><button data-c="${n}"><span>${n}</span><span><b>${c.t}</b><small>${minuti(c.p)}${quota(n)>=1?' · letto':quota(n)>.01?` · ${Math.round(quota(n)*100)}%`:''}</small></span><i><u style="width:${quota(n)*100}%"></u></i></button></li>`}).join('')}</ul>`).join('')}</div>`},
- ripasso(){const r=daRipassare().length,n=Object.keys(P.carte).filter(i=>DOMANDE[i]).length,s=Object.values(P.carte).filter(c=>c.b>=3).length,dom=Object.keys(P.carte).filter(i=>DOMANDE[i]&&P.carte[i].q>giorno()).map(i=>P.carte[i].q).sort()[0];
+ ripasso(){const V=viste(),r=daRipassare().length,n=V.length,ko=V.filter(sbagliata),im=V.filter(conFigura),B=bilancio(),dom=V.filter(i=>P.carte[i].q>giorno()).map(i=>P.carte[i].q).sort()[0];
+  const deb=Object.values(B).filter(b=>b.v>4&&b.e/b.v>.15).sort((a,b)=>b.e/b.v-a.e/a.v).slice(0,4);
   app.innerHTML=testata('Ripasso','<p>Ogni domanda torna dopo 1, 3, 7, 16, 35 e 90 giorni. Se la sbagli, riparte da domani.</p>')+`<div class="dentro pag">${r?`<button class="ripasso" data-a="ripasso"><span>Da ripassare oggi</span><b>${r}</b></button><button class="bott" data-a="ripasso">Comincia il ripasso</button>`:`<p class="txt">${n?`Per oggi hai finito.${dom?` Il prossimo ripasso è il ${dom.slice(8)}/${dom.slice(5,7)}.`:''}`:'Qui torneranno le domande delle tappe che fai. Comincia dal percorso.'}</p>`}
-  <div class="conti"><div><b>${n}</b>domande viste</div><div><b>${s}</b>ben ricordate</div><div><b>${Object.keys(DOMANDE).length}</b>in tutto</div></div>
-  ${n>9?'<button class="bott piano" data-a="mieCaso">Dieci a caso tra quelle viste</button>':''}<button class="bott piano" style="margin-top:10px" data-a="libero">Dieci a caso da tutto il corso</button></div>`},
- cerca(){app.innerHTML=testata('Cerca',`<input class="cerca" id="cerca" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca"><div class="scelte" role="group" aria-label="Dove cercare">${[['atlante','Atlante'],['parole','Parole'],['testo','Manuale']].map(([k,t])=>`<button data-dove="${k}">${t}</button>`).join('')}</div>`)+'<div class="dentro pag" id="voci"></div>';cercaIn(DOVE);$('#cerca').oninput=e=>{Q=e.target.value;trova()}},
+  ${n?`<p class="eti" style="margin-top:22px">Quante domande per volta</p><div class="scelte" role="group" aria-label="Quante domande per volta">${[10,20,40].map(d=>`<button data-dur="${d}" aria-pressed="${LUNGO()===d}">${d}</button>`).join('')}</div>
+  <h2>Ripasso mirato</h2><div class="scelte due2"><button data-a="soloErrori" ${ko.length?'':'disabled'}>${ICO.x}Solo gli errori: ${ko.length}</button><button data-a="soloFigure" ${im.length?'':'disabled'}>${ICO.occhio}Solo figure: ${im.length}</button></div>
+  ${deb.length?`<h2>Dove sei più debole</h2><ul class="capi">${deb.map(b=>lineaL(b,`${b.e} ${b.e===1?'errore':'errori'} su ${b.v} risposte`)).join('')}</ul>`:''}
+  <h2>Scegli l’argomento</h2>${PERCORSO.map(([nome,ll])=>{const q=ll.map(x=>B[x[0]]).filter(Boolean);return q.length?`<details class="cap"><summary><b>${nome}</b><em>${q.reduce((a,b)=>a+b.ids.length,0)}</em></summary><ul class="capi">${q.map(b=>lineaL(b)).join('')}</ul></details>`:''}).join('')}`:''}
+  <div class="conti"><div><b>${n}</b>domande viste</div><div><b>${V.filter(i=>P.carte[i].b>=3).length}</b>ben ricordate</div><div><b>${Object.keys(DOMANDE).length}</b>in tutto</div></div>
+  <button class="bott piano" data-a="libero">A caso da tutto il corso</button><button class="bott piano" style="margin-top:10px" data-a="figureTutte">A caso sulle figure</button></div>`},
+ tempo(){tempo()},
+ albero(){app.innerHTML=testata('Albero',`<p>Tocca un gruppo per aprirlo. Il numero conta i generi dell’atlante.</p>`).replace('<h1>',INDIETRO)+`<div class="dentro pag alb">${ramo(ALBERO,0)}<p class="nota">È lo schema classico, semplificato. La posizione di alcuni gruppi è discussa: ne parla il paragrafo 4.16.</p></div>`},
+ raccolta(){const L2=RIT.map(livello),n1=L2.filter(x=>x>0).length,n2=L2.filter(x=>x>1).length,O=RIT.map((r,i)=>[r,L2[i]]);
+  app.innerHTML=testata('La tua raccolta',`<p>${n1} incontrati, ${n2} conosciuti, su ${RIT.length} animali.</p>`).replace('<h1>',INDIETRO)+`<div class="dentro pag"><p>Un animale si scopre quando fai una tappa che ne parla a lungo. Diventa conosciuto con tre risposte giuste su di lui.</p>${[['Celebri',r=>!r.lib],['Altri teropodi',r=>r.lib==='ter'],['Altri sauropodomorfi',r=>r.lib==='sau'],['Altri ornitischi',r=>r.lib==='orn']].map(([t,f])=>{const g=O.filter(([r])=>f(r)),v=g.filter(x=>x[1]).length;return `<details class="cap" ${t==='Celebri'?'open':''}><summary><b>${t}</b><em>${v}/${g.length}</em></summary><div class="racc">${g.map(([r,l])=>`<button class="l${l}" data-an="${r.n}" ${l?'':'aria-label="Animale ancora da trovare"'}>${l?`<img class="pigra" data-f="${r.img}" alt="">`:'<span class="ig">?</span>'}<b>${l?`<i>${r.n}</i>`:'Da trovare'}</b>${l===2?`<em>${ICO.ok}</em>`:''}</button>`).join('')}</div></details>`}).join('')}</div>`;pigre()},
+ cerca(){app.innerHTML=testata('Esplora',`<div class="porte">${[['tempo','Tempo',ICO.ore],['albero','Albero',ICO.ramo],['raccolta','Raccolta',ICO.carte]].map(([v,t,i])=>`<button data-vai="${v}">${i}<span>${t}</span></button>`).join('')}</div><input class="cerca" id="cerca" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca"><div class="scelte" role="group" aria-label="Dove cercare">${[['atlante','Atlante'],['parole','Parole'],['testo','Manuale']].map(([k,t])=>`<button data-dove="${k}">${t}</button>`).join('')}</div>`)+'<div class="dentro pag" id="voci"></div>';cercaIn(DOVE);$('#cerca').oninput=e=>{Q=e.target.value;trova()}},
  tu(){const n=TAPPE.filter(fatta).length;
   app.innerHTML=testata('Tu')+`<div class="dentro pag"><div class="conti"><div><b>${serie()}</b>${serie()===1?'giorno':'giorni di fila'}</div><div><b>${n}/${TAPPE.length}</b>tappe</div><div><b>${P.punti}</b>punti</div></div>
   ${IN_APP()?'':`<h2>Sul telefono</h2>${bloccoInstalla()}`}
-  <h2>Senza connessione</h2><div id="scar">${window.FIGURE?'<p>Scarica manuale e figure su questo dispositivo: circa 65 MB. I video restano online.</p><button class="bott piano" data-a="scarica">Scarica tutto</button>':'<p>Disponibile sul sito.</p>'}</div>
+  <h2>Senza connessione</h2><div id="scar">${window.FIGURE?'<p>Scarica manuale e figure su questo dispositivo: circa 70 MB. I video restano online.</p><button class="bott piano" data-a="scarica">Scarica tutto</button>':'<p>Disponibile sul sito.</p>'}</div>
   <h2>Tema</h2>${temi()}
-  <h2>I tuoi progressi</h2><p>Restano su questo dispositivo. Per portarli altrove copia il codice e incollalo là.</p><div class="scelte due2" style="margin-top:12px"><button data-a="esporta">Copia il codice</button><button data-a="importa">Incolla un codice</button></div><div id="cod"></div>
+  <h2>I tuoi progressi</h2><p>Restano su questo dispositivo. Salva ogni tanto una copia: se il browser cancella i dati, la ricarichi. Serve anche a passare dal PC al telefono, perché le due copie si uniscono.</p><p class="eti" id="ultima" style="margin-top:12px">${statoSalva()}</p><button class="bott" data-a="salvaFile">${ICO.giu}Salva una copia</button><div class="scelte due2" style="margin-top:10px"><button data-a="caricaFile">Carica una copia</button><button data-a="esporta">Copia come codice</button><button data-a="importa">Incolla un codice</button></div><div id="cod"></div>
   <p class="nota" style="margin-top:30px">Per uso privato. La teoria è il testo del tuo manuale; le fonti sono sotto ogni figura e in fondo ai capitoletti.</p></div>`;vesti();statoScarico()}};
 let DOVE='atlante',Q='',IND_A=null;
 const cercaIn=d=>{DOVE=d;document.querySelectorAll('[data-dove]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dove===d));const c=$('#cerca');c.value=Q;c.placeholder={atlante:'Nome, gruppo, paese, epoca',parole:`Una delle ${GLOSSARIO.length} parole`,testo:'Una o più parole del manuale'}[d];trova()};
@@ -227,13 +319,13 @@ const casa=()=>{
  ${pros?`<button class="bott" data-t="${pros.id}">${n?'Continua':'Comincia'}: ${pros.t}</button>`:`<button class="bott" data-a="libero">Domande a caso</button>`}</div>${PICCIONE()}</div>
  ${rip?`<button class="ripasso" data-a="ripasso"><span>Da ripassare oggi</span><b>${rip}</b></button>`:''}${IN_APP()||AS.noinst?'':`<div class="inst"><button data-a="${MOBILE?'installa':'mostraTu'}">${ICO.giu}<span><b>${MOBILE?'Scarica l’app sul telefono':'Mettila sul telefono'}</b><small>${MOBILE?'Icona, schermo intero, uso senza rete':'Inquadra un codice e continua da lì'}</small></span></button><button class="x" data-a="noinst" aria-label="Nascondi">${ICO.x}</button></div>`}</div></div>`+
  PERCORSO.map(([nome,lez],k)=>`<section class="strato" style="--s:${STRATI[k]};--p:${k?STRATI[k-1]:'#5d8a4a'}">${FOSSILI[k%3]}<div class="dentro"><h2>${nome}</h2>`+
- lez.map(([num,tit])=>{const L=LEZIONI[num];if(!L)return `<div class="futura"><span>${num}</span>${tit}</div>`;
+ lez.map(([num,tit])=>{const L=LEZIONI[num],vp=P.prove['l'+num];if(!L)return `<div class="futura"><span>${num}</span>${tit}</div>`;
   const fatte=L.filter(fatta).length;let liv=0;
-  return `<details class="lez" ${(ricordo?ricordo.a.includes(String(num)):pros&&pros.l===num)?'open':''} data-l="${num}"><summary><span>${num}</span><b>${tit}</b><em>${fatte}/${L.length}</em></summary><button class="leggilo" data-c="${num}">${ICO.libro}Leggi il capitolo nel manuale</button><ol class="tappe">`+L.map((t,i)=>{const f=fatta(t),v=t.liv||1,cap=v!==liv?`<li class="liv">${['Essenziale','Approfondimenti','Nel dettaglio'][v-1]}</li>`:'';liv=v;return `${cap}<li><button class="tappa ${f?'fatta':''} ${t===pros?'ora':''}" style="--x:${X[i%4]}" data-t="${t.id}"><span class="nodo">${f?ICO.ok:i+1}</span><span><b>${t.t}</b><small>${f?(t.nd?`Fatta: ${P.fatte[t.id]}% al primo colpo`:'Teoria letta'):`${t.c.length} ${t.c.length===1?'scheda':'schede'}${t.nd?` e ${t.nd} domande`:', domande in arrivo'}${P.fatte[t.id]===-1?' · teoria letta':''}${t.s.some(s=>s.k==='video')?' · video':''}`}</small></span></button></li>`}).join('')+'</ol></details>'}).join('')+'</div></section>').join('')+
+  return `<details class="lez" ${(ricordo?ricordo.a.includes(String(num)):pros&&pros.l===num)?'open':''} data-l="${num}"><summary><span>${num}</span><b>${tit}</b><em>${fatte}/${L.length}</em></summary><button class="leggilo" data-c="${num}">${ICO.libro}Leggi il capitolo</button><button class="leggilo" data-pr="l${num}">${ICO.penna}${vp?`Prova: ${dettoVoto(vp.v)}`:'Fai la prova'}</button><ol class="tappe">`+L.map((t,i)=>{const f=fatta(t),v=t.liv||1,cap=v!==liv?`<li class="liv">${['Essenziale','Approfondimenti','Nel dettaglio'][v-1]}</li>`:'';liv=v;return `${cap}<li><button class="tappa ${f?'fatta':''} ${t===pros?'ora':''}" style="--x:${X[i%4]}" data-t="${t.id}"><span class="nodo">${f?ICO.ok:i+1}</span><span><b>${t.t}</b><small>${f?(t.nd?P.salt[t.id]?'Superata con la prova':`Fatta: ${P.fatte[t.id]}% al primo colpo`:'Teoria letta'):`${t.c.length} ${t.c.length===1?'scheda':'schede'}${t.nd?` e ${t.nd} domande`:', domande in arrivo'}${P.fatte[t.id]===-1?' · teoria letta':''}${t.s.some(s=>s.k==='video')?' · video':''}`}</small></span></button></li>`}).join('')+'</ol></details>'}).join('')+`<button class="provone" data-pr="s${k}">${ICO.penna}<span><b>Prova della sezione</b><small>${P.prove['s'+k]?`Voto migliore: ${dettoVoto(P.prove['s'+k].v)}`:'20 domande miste, voto in trentesimi'}</small></span></button></div></section>`).join('')+
  '';
 };
 /* ---------- gioco ---------- */
-const avvia=(tit,passi,tappa)=>{if(document.body.dataset.v==='percorso')ricorda();fermaLettura();document.body.classList.remove('intero');vista('gioco');G={tit,coda:[...passi],i:0,tot:passi.length,tappa,primi:0,dom:0,visti:new Set()};[...passi.map(s=>s.img),...(tappa?[...schedeDi(tappa).map(c=>c.h).join('').matchAll(/data-f="([^"]+)"/g)].map(m=>m[1]):[])].slice(0,14).forEach(n=>n&&figura(n).catch(()=>{}));mostra()};
+const avvia=(tit,passi,tappa,prova)=>{while(sopra.firstChild)chiudi();if(document.body.dataset.v==='percorso')ricorda();fermaLettura();document.body.classList.remove('intero');vista('gioco');G={tit,coda:[...passi],i:0,tot:passi.length,tappa,primi:0,dom:0,visti:new Set(),err:[],prova};[...passi.flatMap(s=>s.k==='galleria'?s.o:[s.img]),...(tappa?[...schedeDi(tappa).map(c=>c.h).join('').matchAll(/data-f="([^"]+)"/g)].map(m=>m[1]):[])].slice(0,14).forEach(n=>n&&figura(n).catch(()=>{}));mostra()};
 const schedeDi=id=>TAPPE.find(t=>t.id===id).c;
 /* Una tappa: prima le schede di teoria, poi le domande */
 const passiDi=t=>[...t.c.map((c,i)=>({k:'teoria',c,i,n:t.c.length})),...t.s.filter(s=>s.k==='video'),...(t.nd?[{k:'soglia',n:t.nd}]:[]),...t.s.filter(s=>s.k!=='video')];
@@ -253,9 +345,9 @@ const pronto=f=>{const b=$('#contr');b.disabled=!f;b.onclick=f?()=>f():null};
 const dopo=(s,ok,agg='')=>{
  if(G.fatto)return;G.fatto=true;
  if(!G.visti.has(s.id0)){G.visti.add(s.id0);G.dom++;if(ok)G.primi++;segna(s.id0,ok);salva()}
- if(!ok)G.coda.push(s);
+ if(!ok)G.prova?G.err.push(s):G.coda.push(s);
  const e=$('#esito');e.classList.add(ok?'ok':'ko');
- sotto(`<h3 role="status">${ok?['Giusto','Proprio così','Esatto'][G.i%3]:'Non ancora'}</h3><p>${agg}${conParole(s.p||'')}${ok?'':' <b>Te la richiedo alla fine.</b>'}</p>${AVANTI}`);
+ sotto(`<h3 role="status">${ok?['Giusto','Proprio così','Esatto'][G.i%3]:'Non ancora'}</h3><p>${agg}${conParole(s.p||'')}${ok||G.prova?'':' <b>Te la richiedo alla fine.</b>'}</p>${AVANTI}`);
  document.querySelectorAll('#passo .o').forEach(b=>b.disabled=true);
  $('#esito [data-a]').focus({preventScroll:true});
  if(!ok&&navigator.vibrate)try{navigator.vibrate(40)}catch{}
@@ -303,16 +395,22 @@ const TIPI={
    const tutti=$('#esito').querySelectorAll('[data-j]');tutti.forEach(x=>x.disabled=true);
    setTimeout(()=>{if(!G||G.coda[G.i]!==s||!b.isConnected)return;tutti.forEach(x=>{x.disabled=false;x.classList.remove('ok','ko')});
     if(++i<v.length)giro();else{$('#esito').onclick=null;el.innerHTML=`<h2>${s.q}</h2><div class="opz">${s.g.map((g,j)=>`<div class="o"><b>${g}</b><br>${s.v.filter(x=>x[1]===j).map(x=>x[0]).join(', ')}</div>`).join('')}</div>`;dopo(s,!err.length,err.length?`Da rivedere: ${err.map(x=>x[0]).join(', ')}. `:'')}},ok?350:900)}},
+ galleria(el,s){el.innerHTML=`<p class="eti">Tocca la figura giusta</p><h2>${s.q}</h2><div class="gall"></div>`;const d=el.querySelector('.gall'),v=mischia(s.o);d.innerHTML=v.map((n,i)=>`<button class="o" data-i="${n}" aria-label="Figura ${i+1}"><img data-f="${n}" alt=""></button>`).join('');sotto(CONTR);let sc=null;
+  d.onclick=e=>{const b=e.target.closest('.o');if(!b||G.fatto)return;sc=b;d.querySelectorAll('.o').forEach(x=>x.classList.toggle('sel',x===b));pronto(()=>{const ok=sc.dataset.i===s.o[0];d.querySelectorAll('.o').forEach(x=>{x.classList.remove('sel');if(x.dataset.i===s.o[0])x.classList.add('ok')});if(!ok)sc.classList.add('ko');dopo(s,ok);
+   s.nomi&&d.querySelectorAll('.o').forEach(x=>x.insertAdjacentHTML('beforeend',`<small><i>${s.nomi[s.o.indexOf(x.dataset.i)]}</i></small>`))})}},
  tocca(el,s){el.innerHTML=`<p class="eti">Tocca la figura</p><h2>${s.q}</h2>${foto(s,true)}`;sotto('<button class="bott" disabled>Tocca un punto della figura</button>');
   const t=$('#tocca');t.style.cursor='crosshair';t.tabIndex=0;t.onclick=e=>{if(G.fatto)return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,[a,b,w,h]=s.z,ok=x>=a&&x<=a+w&&y>=b&&y<=b+h;
    t.insertAdjacentHTML('beforeend',`<i class="zona" style="left:${a*100}%;top:${b*100}%;width:${w*100}%;height:${h*100}%"></i><i class="punto" style="left:${x*100}%;top:${y*100}%"></i>`);dopo(s,ok)}}
 };
 const finale=()=>{
+ if(G.prova)return fineProva();
+ const prima=G.tappa?RIT.map(livello):null;
  const perc=G.dom?Math.round(100*G.primi/G.dom):-1,pun=G.primi*10+(G.dom-G.primi)*4;
  P.punti+=pun;if(!P.giorni.includes(giorno()))P.giorni.push(giorno());if(G.tappa)P.fatte[G.tappa]=Math.max(P.fatte[G.tappa]??-1,perc);salva();
- const pros=TAPPE.find(t=>!fatta(t));
+ const pros=TAPPE.find(t=>!fatta(t)),nuovi=prima?RIT.filter((x,i)=>!prima[i]&&livello(x)):[];navigator.storage?.persist?.().catch(()=>{});
  app.innerHTML=`<div class="dentro fine">${PICCIONE()}<h2>${G.tappa?'Tappa finita':'Ripasso finito'}</h2><p>${perc<0?'Teoria letta. Le domande di questa tappa arriveranno.':perc===100?'Tutto giusto al primo colpo.':'Le domande sbagliate tornano domani nel ripasso.'}</p>
  <div class="conti">${G.dom?`<div><b>${G.primi}/${G.dom}</b>al primo colpo</div><div><b>+${pun}</b>punti</div>`:''}<div><b>${serie()}</b>${serie()===1?'giorno':'giorni di fila'}</div></div>
+ ${nuovi.length?`<div class="trovati"><p class="eti">${nuovi.length===1?'Nuovo nella raccolta':`${nuovi.length} nuovi nella raccolta`}</p><div class="racc">${nuovi.slice(0,4).map(r=>`<button class="l1" data-an="${r.n}"><img data-f="${r.img}" alt=""><b><i>${r.n}</i></b></button>`).join('')}</div></div>`:''}${serveSalvare()?`<button class="ripasso avv" data-vai="tu"><span>${AS.salvato?'È passata una settimana: salva una copia dei progressi':'Metti al sicuro i progressi: salva una copia'}</span>${ICO.dx}</button>`:''}
  ${pros?`<button class="bott" data-t="${pros.id}">Prossima: ${pros.t}</button>`:''}<button class="bott piano" style="margin-top:10px" data-a="casa">Torna al percorso</button></div>`;scrollTo(0,0);G=null};
 /* ---------- comandi ---------- */
 const AZ={
@@ -324,30 +422,36 @@ const AZ={
  tuttiVideo(){apri(`<div class="foglio alto" role="dialog" aria-label="Tutti i video"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Tutti i video</h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div><ul class="capi vid">${TAPPE.flatMap(t=>t.s.filter(s=>s.k==='video').map(s=>`<li><button data-y="${s.id}">${ICO.play}<span><b>${s.t}</b><small>Lezione ${t.l} · ${s.chi}${s.it?' · in italiano':''}</small></span></button></li>`)).join('')}</ul></div></div>`)},
  cercaLibro(){while(sopra.firstChild)chiudi();DOVE='testo';vai('cerca');$('#cerca').focus()},
  async scarica(b){b.disabled=true;try{navigator.storage?.persist&&await navigator.storage.persist();const c=await caches.open('scavo'),m=await mancanti(),t=m.length;let f=0,ko=0;await Promise.all([1,2,3,4,5,6].map(async()=>{while(m.length){const u=m.pop();try{const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}catch{ko++}f++;b.textContent=`Scarico: ${Math.round(100*f/t)}%`}}));if(ko)throw ko}catch{b.disabled=false;b.textContent='Interrotto. Riprendi';return}statoScarico()},
- mieCaso(){avvia('Domande a caso',mischia(Object.keys(P.carte).filter(i=>DOMANDE[i])).slice(0,10).map(i=>DOMANDE[i]))},
+ soloErrori(){sessione('Solo gli errori',viste().filter(sbagliata))},soloFigure(){sessione('Solo figure',viste().filter(conFigura))},
+ figureTutte(){avvia('Figure a caso',mischia(Object.keys(DOMANDE).filter(conFigura)).slice(0,LUNGO()).map(i=>DOMANDE[i]))},
+ salvaFile(){const u=URL.createObjectURL(new Blob([CUSTODIA()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`Dinosauria_progressi_${giorno()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);AS.salvato=giorno();vesti();const e=$('#ultima');if(e)e.textContent='Copia salvata tra i download di questo dispositivo.'},
+ caricaFile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{unisci(JSON.parse(await f.text()));accolto();sorveglia()}catch{$('#cod').innerHTML='<p role="alert" style="margin-top:10px;font-weight:600">Questo file non contiene i progressi di Dinosauria.</p>'}};i.click()},
  indietro(){if(G.i){G.i--;mostra()}},salta(){G.i=G.coda.findIndex(x=>x.k==='soglia')+1;mostra()},
  rivedi(){apri(`<div class="foglio alto" role="dialog" aria-label="Teoria"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Teoria</h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div>${schedeDi(G.tappa).map(c=>`<div class="teo"><h2>${c.t}</h2>${c.h}</div>`).join('')}</div></div>`)},
  casa(){vai('percorso')},avanti(){G.i++;mostra()},
- ripasso(){avvia('Ripasso',daRipassare().slice(0,12).map(i=>DOMANDE[i]))},
- libero(){avvia('Domande a caso',mischia(Object.values(DOMANDE)).slice(0,10))},
- async esporta(b){const c=btoa(unescape(encodeURIComponent(JSON.stringify({...P,libro:LB}))));try{await navigator.clipboard.writeText(c);b.textContent='Copiato'}catch{$('#cod').innerHTML='<textarea readonly aria-label="Codice dei progressi"></textarea>';const t=$('#cod textarea');t.value=c;t.select()}},
+ ripasso(){avvia('Ripasso',daRipassare().slice(0,LUNGO()).map(i=>DOMANDE[i]))},
+ libero(){avvia('Domande a caso',mischia(Object.values(DOMANDE)).slice(0,LUNGO()))},
+ async esporta(b){const c=btoa(unescape(encodeURIComponent(CUSTODIA())));try{await navigator.clipboard.writeText(c);b.textContent='Copiato'}catch{$('#cod').innerHTML='<textarea readonly aria-label="Codice dei progressi"></textarea>';const t=$('#cod textarea');t.value=c;t.select()}},
  importa(){$('#cod').innerHTML='<textarea id="incolla" placeholder="Incolla qui il codice" aria-label="Codice da incollare"></textarea><button class="bott" style="margin-top:10px" data-a="carica">Carica i progressi</button><p id="imp" role="status" style="margin-top:8px"></p>'},
- carica(){try{const d=JSON.parse(decodeURIComponent(escape(atob($('#incolla').value.trim()))));
-  if(typeof d.fatte!=='object'||!Array.isArray(d.giorni)||typeof d.carte!=='object')throw 0;
-  const pul={fatte:{},carte:{},giorni:d.giorni.filter(g=>/^\d{4}-\d\d-\d\d$/.test(g)),punti:+d.punti||0};
-  for(const t of TAPPE)if(+d.fatte[t.id]>=-1)pul.fatte[t.id]=+d.fatte[t.id];
-  for(const i in DOMANDE){const c=d.carte[i];if(c&&/^\d{4}-\d\d-\d\d$/.test(c.q))pul.carte[i]={b:Math.max(0,Math.min(5,+c.b||0)),q:c.q}}
-  P=pul;salva();const l=d.libro;if(l&&typeof l==='object'){for(const c of INDICE){const n=c.n;if(l.pos?.[n]>=0)LB.pos[n]=+l.pos[n]||0;if(l.mass?.[n]>=0)LB.mass[n]=Math.max(quota(n),Math.min(1,+l.mass[n]||0))}
-  if(Array.isArray(l.ult)&&INDICE[l.ult[0]-1])LB.ult=[+l.ult[0],+l.ult[1]||0];if(Array.isArray(l.segni))for(const x of l.segni){const c=INDICE[x.c-1],v=c&&c.v.find(y=>y[0]===x.h);if(c&&!LB.segni.some(y=>y.c===x.c&&y.h===(v?v[0]:'')))LB.segni.push({c:+x.c,h:v?v[0]:'',i:+x.i||0,t:v?v[2]:c.t})}salvaLB()}
-  ricordo=null;vai('percorso')}catch{$('#imp').textContent='Questo codice non è valido. Copialo di nuovo dall’altro dispositivo.'}}
+ carica(){try{unisci(JSON.parse(decodeURIComponent(escape(atob($('#incolla').value.trim())))));accolto()}catch{$('#imp').textContent='Questo codice non è valido. Copialo di nuovo dall’altro dispositivo.'}}
 };
 document.addEventListener('click',e=>{
  if(e.target===sopra){chiudi();return}
- const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
+ const b=e.target.closest('[data-a],[data-t],[data-g],[data-z],[data-n],[data-vai],[data-c],[data-v],[data-r],[data-s],[data-ds],[data-tema],[data-car],[data-z1],[data-dove],[data-riprendi],[data-y],[data-pr],[data-via],[data-salta],[data-rl],[data-dur],[data-an],[data-su],[data-ge],[data-par],[data-cg]');if(!b||b.tagName==='BODY'||b.disabled)return;const d=b.dataset;
  if(d.a!=='torna'&&!d.v&&(d.vai||d.c||d.t||d.r)){salto=null;$('#torna')?.remove()}
  if(d.a)AZ[d.a](b);else if(d.g)parola(d.g);else if(d.n)nota(d.n);else if(d.z)visore(d.z,figureVicine(b));
  else if(d.y)video(d.y);
- else if(d.vai)vai(d.vai);
+ else if(d.vai){while(sopra.firstChild)chiudi();vai(d.vai)}
+ else if(d.pr)apriProva(d.pr);
+ else if(d.via){const p=PROVE(d.via);avvia('Prova',pesca(p.lez,p.n),null,{k:d.via,p})}
+ else if(d.salta){for(const l of PROVE(d.salta).lez)for(const t of LEZIONI[l])if(!fatta(t)){P.fatte[t.id]=t.nd?0:-1;P.salt[t.id]=1}salva();vai('percorso')}
+ else if(d.rl)sessione(nomeL(+d.rl),bilancio()[d.rl].ids);
+ else if(d.dur){AS.dur=+d.dur;vesti();const y=scrollY;vai('ripasso');scrollTo(0,y)}
+ else if(d.an)scheda(d.an);
+ else if(d.su){const r=RIT.find(x=>x.n===d.su);sessione(d.su,suDi(r),null)}
+ else if(d.ge)genere(+d.ge);
+ else if(d.par)paragrafo(d.par);
+ else if(d.cg){while(sopra.firstChild)chiudi();DOVE='testo';Q=d.cg;vai('cerca')}
  else if(d.riprendi)leggi_(LB.ult[0]);
  else if(d.c){const dentro=sopra.firstChild;while(sopra.firstChild)chiudi();leggi_(+d.c,dentro||b.closest('.libro,.lpiede')?{i:0}:{})}
  else if(d.v){e.preventDefault();rimando(d.v)}
