@@ -231,7 +231,8 @@ const sbagliata=i=>P.carte[i].k===0;
 const conFigura=i=>!!(DOMANDE[i].img||DOMANDE[i].k==='galleria');
 const LUNGO=()=>AS.dur||10;
 const debole=(a,b)=>(P.carte[a].k??1)-(P.carte[b].k??1)||P.carte[a].b-P.carte[b].b||(P.carte[a].q<P.carte[b].q?-1:1);
-const sessione=(tit,ids,ordine=debole)=>{const v=(ordine?[...ids].sort(ordine):mischia(ids)).slice(0,LUNGO());v.length&&avvia(tit,mischia(v).map(i=>DOMANDE[i]))};
+const alterna=v=>{v=[...v];const o=[],f=s=>s.k+!!s.img+(s.q||'').slice(0,12);while(v.length){let i=o.length?v.findIndex(s=>f(s)!==f(o[o.length-1])&&s.tp!==o[o.length-1].tp):0;if(i<0)i=v.findIndex(s=>f(s)!==f(o[o.length-1]));o.push(v.splice(Math.max(0,i),1)[0])}return o};
+const sessione=(tit,ids,ordine=debole)=>{const v=(ordine?[...ids].sort(ordine):mischia(ids)).slice(0,LUNGO());v.length&&avvia(tit,alterna(mischia(v).map(i=>DOMANDE[i])))};
 /* per lezione: domande viste, risposte date, errori */
 const bilancio=()=>{const B={};for(const i of viste()){const c=P.carte[i],l=DOMANDE[i].l,b=B[l]??={l,ids:[],v:0,e:0,s:0};b.ids.push(i);b.v+=c.v||0;b.e+=c.e||0;if(c.k===0)b.s++}return B};
 const nomeL=l=>INDICE[l-1].t;
@@ -240,7 +241,7 @@ const lineaL=(b,t)=>{const g=b.v?Math.round(100*(1-b.e/b.v)):null;return `<li><b
 const VALE=(l,k)=>LEZIONI[l].flatMap(t=>t.s.filter(s=>!['video','aperta'].includes(s.k)&&(k>1||(t.liv||1)<3)));
 const pesca=(lez,n)=>{const M=lez.map(l=>mischia(VALE(l,1))).map((a,i)=>a.length>5?a:mischia(VALE(lez[i],2)));const o=[];let lenti=0,fig=0;
  for(let g=0;o.length<n&&g<60;g++)for(const m of mischia(M)){if(o.length>=n)break;const vuoleFig=fig<n/4,lento=s=>['coppie','smista','ordina'].includes(s.k);let i=vuoleFig?m.findIndex(s=>s.img||s.k==='galleria'):-1;if(i<0)i=m.findIndex(s=>!lento(s)||lenti<n/5);if(i<0)continue;const [s]=m.splice(i,1);if(lento(s))lenti++;if(s.img||s.k==='galleria')fig++;o.push(s)}
- return mischia(o)};
+ return alterna(mischia(o))};
 const PROVE=k=>k[0]==='s'?{nome:PERCORSO[+k.slice(1)][0],lez:PERCORSO[+k.slice(1)][1].map(x=>x[0]).filter(l=>LEZIONI[l]),n:20,basta:27}:{nome:nomeL(+k.slice(1)),lez:[+k.slice(1)],n:15,basta:24};
 const dettoVoto=v=>v>30?'30 e lode':v+'/30';
 const apriProva=k=>{const p=PROVE(k),v=P.prove[k];apri(`<div class="foglio" role="dialog" aria-label="Prova"><div class="dentro"><p class="eti">${k[0]==='s'?'Prova della sezione':'Prova della lezione'}</p><h2>${p.nome}</h2><ul class="regole"><li>${p.n} domande miste, anche sulle figure.</li><li>Voto in trentesimi: si passa con 18.</li><li>Alla fine trovi i paragrafi da rileggere.</li><li>Da ${p.basta} in su puoi segnare come fatte le tappe che mancano.</li></ul>${v?`<p>Il tuo voto migliore: <b>${dettoVoto(v.v)}</b>, il ${v.g.slice(8)}/${v.g.slice(5,7)}.</p>`:''}<button class="bott" data-via="${k}">Comincia la prova</button><button class="bott piano" style="margin-top:10px" data-a="chiudi">Non ora</button></div></div>`)};
@@ -475,14 +476,14 @@ const AZ={
  ascolta(){if(V.on)return comandaVoce(V.libro?'pausa':'fine');if(L){if(V.q.length)return comandaVoce('pausa');const f=foglie($('#libro')),da=L.b[L.i];let k=f.findIndex(e=>e===da||!!(da&&(da.compareDocumentPosition(e)&4)));const n=L.n;leggiVoce(f.slice(Math.max(0,k)),true,null)}else ascoltaCarta()},
  leNote,async copiaNote(b){const t=[...NOT()].sort((a,b)=>a.c-b.c||a.i-b.i).map(x=>`${x.c} · ${x.s}\n«${x.q}»${x.t?'\n'+x.t:''}`).join('\n\n');try{await navigator.clipboard.writeText(t);b.textContent='Copiato'}catch{b.textContent='Il browser non lo permette'}},
  soloErrori(){sessione('Solo gli errori',viste().filter(sbagliata))},soloFigure(){sessione('Solo figure',viste().filter(conFigura))},
- figureTutte(){avvia('Figure a caso',mischia(Object.keys(DOMANDE).filter(conFigura)).slice(0,LUNGO()).map(i=>DOMANDE[i]))},
+ figureTutte(){avvia('Figure a caso',alterna(mischia(Object.keys(DOMANDE).filter(conFigura)).slice(0,LUNGO()).map(i=>DOMANDE[i])))},
  salvaFile(){const u=URL.createObjectURL(new Blob([CUSTODIA()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`Dinosauria_progressi_${giorno()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);AS.salvato=giorno();vesti();const e=$('#ultima');if(e)e.textContent='Copia salvata tra i download di questo dispositivo.'},
  caricaFile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{unisci(JSON.parse(await f.text()));accolto();sorveglia()}catch{$('#cod').innerHTML='<p role="alert" style="margin-top:10px;font-weight:600">Questo file non contiene i progressi di Dinosauria.</p>'}};i.click()},
  indietro(){if(G.i){G.i--;mostra()}},salta(){G.i=G.coda.findIndex(x=>x.k==='soglia')+1;mostra()},
  rivedi(){apri(`<div class="foglio alto" role="dialog" aria-label="Teoria"><div class="dentro"><div class="barra stic"><h2 style="margin-right:auto">Teoria</h2><button class="x" data-a="chiudi" aria-label="Chiudi">${ICO.x}</button></div>${schedeDi(G.tappa).map(c=>`<div class="teo"><h2>${c.t}</h2>${c.h}</div>`).join('')}</div></div>`)},
  casa(){vai('percorso')},avanti(){G.i++;mostra()},
- ripasso(){avvia('Ripasso',daRipassare().slice(0,LUNGO()).map(i=>DOMANDE[i]))},
- libero(){avvia('Domande a caso',mischia(Object.values(DOMANDE)).slice(0,LUNGO()))},
+ ripasso(){avvia('Ripasso',alterna(daRipassare().slice(0,LUNGO()).map(i=>DOMANDE[i])))},
+ libero(){avvia('Domande a caso',alterna(mischia(Object.values(DOMANDE)).slice(0,LUNGO())))},
  async esporta(b){const c=btoa(unescape(encodeURIComponent(CUSTODIA())));try{await navigator.clipboard.writeText(c);b.textContent='Copiato'}catch{$('#cod').innerHTML='<textarea readonly aria-label="Codice dei progressi"></textarea>';const t=$('#cod textarea');t.value=c;t.select()}},
  importa(){$('#cod').innerHTML='<textarea id="incolla" placeholder="Incolla qui il codice" aria-label="Codice da incollare"></textarea><button class="bott" style="margin-top:10px" data-a="carica">Carica i progressi</button><p id="imp" role="status" style="margin-top:8px"></p>'},
  carica(){try{unisci(JSON.parse(decodeURIComponent(escape(atob($('#incolla').value.trim())))));accolto()}catch{$('#imp').textContent='Questo codice non è valido. Copialo di nuovo dall’altro dispositivo.'}}
