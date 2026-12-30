@@ -14,7 +14,7 @@ const segna=(id,ok)=>{const c=P.carte[id]||{b:-1};c.b=ok?Math.min(c.b+1,PAUSE.le
 /* ---------- dati ---------- */
 const TAPPE=[],DOMANDE={};
 const impronta=x=>{let h=5381;for(const c of x)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
-for(const l in LEZIONI){LEZIONI[l].sort((a,b)=>(a.liv||1)-(b.liv||1));for(const t of LEZIONI[l]){t.l=+l;t.nd=t.s.filter(s=>s.k!=='video').length;TAPPE.push(t);t.s.forEach(s=>{s.id0=t.l+'.'+impronta(s.k+(s.q||s.t)+(s.q==='Chi è?'?s.img:''));if(s.k!=='video')DOMANDE[s.id0]=s})}}
+for(const l in LEZIONI){LEZIONI[l].sort((a,b)=>(a.liv||1)-(b.liv||1));for(const t of LEZIONI[l]){t.l=+l;t.nd=t.s.filter(s=>s.k!=='video').length;TAPPE.push(t);t.s.forEach(s=>{s.id0=t.l+'.'+impronta(s.k+(s.q||s.t)+(s.q==='Chi è?'?s.img:'')+(s.u||''));if(s.k!=='video')DOMANDE[s.id0]=s})}}
 /* -1 = solo teoria letta */
 const fatta=t=>P.fatte[t.id]!==undefined&&(P.fatte[t.id]>=0||!t.nd);
 const daRipassare=()=>Object.keys(P.carte).filter(i=>DOMANDE[i]&&P.carte[i].q<=giorno()).sort((a,b)=>P.carte[a].b-P.carte[b].b);
